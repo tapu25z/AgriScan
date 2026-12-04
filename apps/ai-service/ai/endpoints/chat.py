@@ -1,4 +1,5 @@
 import traceback
+import os
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
@@ -20,7 +21,10 @@ async def chat_endpoint(req: ChatRequest):
     try:
         # 1. Kiểm tra Vector DB
         vector_db = get_vector_db()
-        vs = vector_db if vector_db is not None else init_vector_db()
+        rag_enabled = os.environ.get("RAG_ENABLED", "false").strip().lower() in {
+            "1", "true", "yes"
+        }
+        vs = vector_db if vector_db is not None else (init_vector_db() if rag_enabled else None)
 
         # 2. Lấy thông tin từ request
         label = req.label
@@ -28,7 +32,11 @@ async def chat_endpoint(req: ChatRequest):
 
         # 3. Truy vấn Vector Store (kết hợp nhãn và câu hỏi để tìm kiếm chính xác)
         search_query = f"Bệnh {label}: {question}"
-        contexts = query_vectorstore(vs, search_query, k=4, filter_label=req.label)
+        contexts = (
+            query_vectorstore(vs, search_query, k=4, filter_label=req.label)
+            if vs is not None
+            else []
+        )
 
         # 4. Xây dựng Prompt cho LLM
         prompt_llm = (

@@ -1,6 +1,7 @@
 import json
 import re
 import traceback
+import os
 from typing import Union
 
 from fastapi import APIRouter
@@ -23,7 +24,10 @@ async def plant_garden_endpoint(req: ChatRequest):
 
     try:
         vector_db = get_vector_db()
-        vs = vector_db if vector_db is not None else init_vector_db()
+        rag_enabled = os.environ.get("RAG_ENABLED", "false").strip().lower() in {
+            "1", "true", "yes"
+        }
+        vs = vector_db if vector_db is not None else (init_vector_db() if rag_enabled else None)
         is_healthy = (
             "healthy" in req.label.lower() or "khỏe mạnh" in req.label.lower()
         )
@@ -34,7 +38,7 @@ async def plant_garden_endpoint(req: ChatRequest):
             if is_healthy
             else f"Điều trị bệnh {req.label}"
         )
-        contexts = query_vectorstore(vs, search_query, k=3)
+        contexts = query_vectorstore(vs, search_query, k=3) if vs is not None else []
         if contexts:
             context_text = "\n".join([c["content"] for c in contexts])
 
@@ -86,7 +90,11 @@ Cấu trúc:
         model_name, tier = pick_model(force_tier=Tier.HARD)
         print(f"[/plant_garden] tier={tier.value} model={model_name}")
         llm = get_llm(model_name)
-        res = llm.invoke(prompt_llm) if hasattr(llm, "invoke") else llm(prompt_llm)
+        res = (
+            llm.invoke(prompt_llm, format="json")
+            if hasattr(llm, "invoke")
+            else llm(prompt_llm)
+        )
         raw_answer = getattr(res, "content", str(res))
 
         # 4. Xử lý bóc tách JSON an toàn

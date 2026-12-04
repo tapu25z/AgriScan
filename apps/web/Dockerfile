@@ -1,6 +1,6 @@
 FROM node:20-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 WORKDIR /app
 
 COPY . .
@@ -9,10 +9,10 @@ RUN pnpm install --frozen-lockfile
 
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 
-RUN pnpm install --frozen-lockfile
-# Nếu Web có sử dụng các type/schema từ shared, cần build shared trước
-RUN pnpm --filter @agri-scan/shared build
+ARG NEXT_PUBLIC_API_URL=http://localhost:4000
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 
+# Build the workspace package once before Next.js.
 RUN pnpm --filter @agri-scan/shared build
 # Build Web Frontend
 RUN pnpm --filter web build

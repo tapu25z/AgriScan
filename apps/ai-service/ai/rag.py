@@ -3,11 +3,6 @@ import os, json
 from pathlib import Path
 from typing import List, Tuple
 
-# keep same imports used trong run-model.py to minimize change
-from langchain_community.vectorstores import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_core.documents import Document
-
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 KB_PATH = DATA_DIR / "plant_knowledge.json"
 
@@ -26,6 +21,18 @@ def init_vector_db(emb_model_name: str = None, force: bool = False):
     global _vectorstore
     if _vectorstore is not None and not force:
         return _vectorstore
+
+    if not KB_PATH.exists():
+        print(f"[rag.py] Knowledge base not found at {KB_PATH}; skipping RAG.")
+        return None
+
+    try:
+        from langchain_community.vectorstores import Chroma
+        from langchain_core.documents import Document
+        from langchain_huggingface import HuggingFaceEmbeddings
+    except ImportError as exc:
+        print(f"[rag.py] Optional RAG packages are not installed: {exc}")
+        return None
 
     emb_model = emb_model_name or os.environ.get("HF_EMBEDDINGS_MODEL", "keepitreal/vietnamese-sbert")
     embeddings = HuggingFaceEmbeddings(model_name=emb_model)
@@ -47,7 +54,7 @@ def init_vector_db(emb_model_name: str = None, force: bool = False):
                 # Dùng LOAI_BENH làm class_name để lọc sau này
                 meta = {"class_name": data.get("LOAI_BENH"), "ten_cay": data.get("TEN_CAY")}
                 docs.append(Document(page_content=content, metadata=meta))
-    
+
     elif isinstance(kb, dict):
         # Nếu JSON là dạng Dictionary: { "key": {...} } (Code cũ của bạn)
         for key, data in kb.items():
@@ -94,12 +101,12 @@ def query_vectorstore(vectorstore, query: str, k: int = 3, filter_label: str = N
             doc, score = item
         else:
             doc, score = item, None
-        
+
         # Chỉ lấy những tài liệu có điểm số tốt (nếu cần - ví dụ score < 0.6)
         out.append({
-            "content": doc.page_content, 
-            "metadata": dict(doc.metadata), 
+            "content": doc.page_content,
+            "metadata": dict(doc.metadata),
             "score": float(score) if score is not None else None
         })
-        
+
     return out

@@ -1,23 +1,35 @@
-# Deploy Agri-Scan AI
+# Run Agri-Scan AI locally
 
-## Web demo on Vercel Free
+## Run the complete app on your Mac
 
-This repository is a pnpm monorepo. The Vercel configuration in `apps/web/vercel.json` builds the web app and its shared workspace package.
+The default local stack uses Docker Compose for MongoDB, Redis, RabbitMQ,
+Mailpit, Ollama, the NestJS API, the FastAPI AI service, and the Next.js web app.
+Ollama runs on CPU inside Docker Desktop. The default vision and chat model is
+`qwen2.5vl:3b`.
 
-1. In Vercel, choose **Add New → Project** and import `tapu25z/AGRI-SCAN-AI` from GitHub.
-2. Set **Root Directory** to `apps/web` and keep the **Next.js** framework preset.
-3. Make sure **Include source files outside of the Root Directory** is enabled. Vercel uses the root `pnpm-workspace.yaml` and `packages/shared` during the build.
-4. Keep the detected install command. The build command is read from `apps/web/vercel.json`.
-5. Deploy.
+1. Install and start Docker Desktop.
+2. From the repository root, run:
 
-The deployed frontend can render without environment variables, but API-backed features need a separately deployed backend. Set `NEXT_PUBLIC_API_URL` in the Vercel project to the public base URL of the NestJS backend, for example `https://api.example.com` (no `/api` suffix). Redeploy after adding it.
+   ```bash
+   pnpm local:up
+   ```
 
-## Full application
+   This creates `.env` from `.env.example`, builds the services, and downloads
+   the Ollama model on the first run. The first build/model download can take a
+   while.
+3. Open:
+   - Web: <http://localhost:3000>
+   - API: <http://localhost:4000/api>
+   - Mailpit inbox for local OTP messages: <http://localhost:8025>
 
-Vercel hosts the Next.js frontend. The NestJS API, FastAPI AI service, MongoDB, Redis, and RabbitMQ need separate hosting. The AI service also needs model files under `apps/ai-service/models/` and an `ANTHROPIC_API_KEY`; those files and credentials are not included in this repository.
+Stop the stack with `pnpm local:down`; inspect logs with `pnpm local:logs`.
+Local `.env` values and data volumes are for development only.
 
-For the backend, configure `WEB_ORIGIN` with the deployed frontend origin so browser requests pass CORS, then set the service URLs and credentials from `apps/backend/.env.example` and `apps/ai-service/.env.example` in the hosting provider's secret settings. Do not commit real `.env` files or API keys.
+Ollama vision models can read images; the app sends uploaded photos to the
+configured vision model.
 
-## Local Docker Compose
-
-The existing Compose stack is for local development. It exposes internal services and uses local model files, so it is not a production-ready public deployment by itself. For a fully hosted demo, deploy the services separately and use their private connection URLs wherever possible.
+Vision output is an estimate from a general purpose model. Its confidence value
+is not calibrated like the project's separately trained ViT-MoE checkpoint.
+To use that checkpoint instead, install `apps/ai-service/requirements-vit.txt`,
+add `vit_moe_best.pth` and `class_to_idx.json` under `apps/ai-service/models/`,
+and set `AI_VISION_PROVIDER=vit_moe`.

@@ -1,7 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Storage, StorageOptions } from '@google-cloud/storage';
-import { extname } from 'path';
+import { randomUUID } from 'crypto';
+import { extname, join } from 'path';
+import { mkdir, writeFile } from 'fs/promises';
 
 /**
  * StorageService — wrapper GCS dùng chung cho toàn hệ thống.
@@ -62,12 +64,30 @@ export class StorageService {
     file: Express.Multer.File,
     folder = 'uploads',
   ): Promise<string> {
-    return new Promise((resolve, reject) => {
-      if (!this.bucketName) {
-        this.logger.error('❌ GCS_BUCKET_NAME chưa được cấu hình!');
-        return reject(new Error('Lỗi cấu hình máy chủ lưu trữ.'));
+    if (!this.bucketName) {
+      if (!file?.buffer) {
+        throw new Error('Không tìm thấy dữ liệu ảnh để lưu.');
       }
 
+      const uploadDir = this.configService.get<string>(
+        'LOCAL_UPLOAD_DIR',
+        join(process.cwd(), 'uploads'),
+      );
+      const safeFolder = folder.replace(/[^a-zA-Z0-9_-]/g, '');
+      const safeExt = extname(file.originalname || '.jpg').toLowerCase() || '.jpg';
+      const filename = `${randomUUID()}${safeExt}`;
+      const directory = join(uploadDir, safeFolder);
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, filename), file.buffer);
+
+      const apiBaseUrl = this.configService.get<string>(
+        'PUBLIC_API_URL',
+        `http://localhost:${this.configService.get<number>('PORT', 4000)}`,
+      ).replace(/\/$/, '');
+      return `${apiBaseUrl}/uploads/${safeFolder}/${filename}`;
+    }
+
+    return new Promise((resolve, reject) => {
       if (!file || !file.buffer) {
         return reject(new Error('Không tìm thấy dữ liệu ảnh để upload.'));
       }

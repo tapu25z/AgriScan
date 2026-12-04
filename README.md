@@ -227,7 +227,7 @@ The data-processing pipeline is designed end-to-end to optimize the user experie
 3.  **Response optimization:** The diagnosis result is fed into the RAG system so the LLM (Gemini) generates a personalized care calendar.
 
 <p align="center">
-<img src="docs/assets/img/gemini_last.jpg" alt="AI Architechture" height="400px" style="border-radius: 10px;">
+<img src="docs/assets/img/ai-architecture.svg" alt="Agri-Scan AI architecture: ViT-MoE disease recognition followed by RAG and LLM care advice" width="100%">
 </p>
 
 ### 3.5. Experimental Results 
@@ -289,20 +289,19 @@ Business model & detailed roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 ## VI. Installation Guide
 
 ```bash
-pnpm install                 # install the whole workspace (run from the repo root)
+# Install and start Docker Desktop, then run from the repository root.
+pnpm local:up                # builds and starts the full stack; downloads the Ollama model
+pnpm local:logs              # follow logs
+pnpm local:down              # stop containers; database/model volumes are kept
 
-# Dev infrastructure (mongodb, redis, rabbitmq, ai-service, backend, web)
-docker compose -f infra/docker-compose/docker-compose.yml up -d
-
-# Run each app
-pnpm dev:web                 # web (Next.js)
-pnpm dev:mobile              # mobile (Expo)
-pnpm --filter backend start:dev
-# ai-service: cd apps/ai-service && uvicorn ai.main:app --reload
-
-# Build (ALWAYS build packages first — backend/web depend on @agri-scan/*)
-pnpm build
+# Web: http://localhost:3000
+# API: http://localhost:4000/api
+# Mailpit (local OTP inbox): http://localhost:8025
 ```
+
+The default local AI provider is Ollama with the `qwen2.5vl:3b` vision model;
+no Anthropic API key or ViT-MoE checkpoint is needed. See [`DEPLOY.md`](DEPLOY.md)
+for the local Docker/Ollama setup.
 
 Architecture details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

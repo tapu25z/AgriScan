@@ -1,0 +1,6 @@
+# Optional: install only when AI_VISION_PROVIDER=vit_moe and model weights exist.
+-r requirements.txt
+torch
+torchvision
+numpy
+timm

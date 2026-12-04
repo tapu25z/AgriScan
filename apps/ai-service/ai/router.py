@@ -101,6 +101,10 @@ def pick_model(prompt: str = "", *, force_tier: Tier | None = None) -> tuple[str
 
     Trả về (model_name, tier) — tier để log/giám sát chi phí.
     """
+    if os.environ.get("LLM_PROVIDER", "ollama").strip().lower() == "ollama":
+        tier = force_tier if force_tier is not None else classify(prompt)
+        return os.environ.get("OLLAMA_MODEL", "qwen2.5vl:3b"), tier
+
     if not router_enabled():
         return model_for_tier(Tier.HARD), Tier.HARD
 

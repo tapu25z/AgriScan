@@ -33,13 +33,18 @@ import { FacebookStrategy } from './strategies/facebook.strategy';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         transport: {
-          host: 'smtp.gmail.com',
-          port: 587,
+          host: configService.get<string>('SMTP_HOST', 'localhost'),
+          port: Number(configService.get<string>('SMTP_PORT', '1025')),
           secure: process.env.MAIL_SECURE === 'true',
-          auth: {
-            user: configService.getOrThrow('SMTP_USER'),
-            pass: configService.getOrThrow('SMTP_PASS'),
-          },
+          ...(configService.get<string>('SMTP_USER') &&
+          configService.get<string>('SMTP_PASS')
+            ? {
+                auth: {
+                  user: configService.get<string>('SMTP_USER'),
+                  pass: configService.get<string>('SMTP_PASS'),
+                },
+              }
+            : {}),
         },
         defaults: {
           from: '"Agri-Scan AI" <noreply@agriscan.ai>',

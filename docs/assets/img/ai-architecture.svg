@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" role="img" aria-labelledby="title desc">
+  <title id="title">Agri-Scan AI architecture from the README</title>
+  <desc id="desc">A two-stage diagram showing a rice-leaf image classified by ViT-MoE, followed by RAG retrieval and an LLM generating agricultural advice.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#52766b"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#2d8060"/>
+    </marker>
+    <style>
+      .title { font-family: Arial, Helvetica, sans-serif; font-size: 34px; font-weight: 700; fill: #18372f; }
+      .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 400; fill: #60766e; }
+      .lane-title { font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 1.2px; fill: #315b4e; }
+      .node-title { font-family: Arial, Helvetica, sans-serif; font-size: 17px; font-weight: 700; fill: #203a33; }
+      .node-copy { font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: 400; fill: #5b7068; }
+      .chip { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 600; fill: #315b4e; }
+      .chip-small { font-family: Arial, Helvetica, sans-serif; font-size: 10px; font-weight: 600; fill: #315b4e; }
+      .small { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 400; fill: #71837c; }
+      .number { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; fill: #fff; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="820" rx="24" fill="#f5f8f4"/>
+  <text x="56" y="67" class="title">Agri-Scan AI · AI architecture</text>
+  <text x="56" y="97" class="subtitle">Luồng cũ được mô tả trong README: phân loại ảnh bằng ViT-MoE, sau đó truy xuất kiến thức và tạo tư vấn.</text>
+
+  <rect x="40" y="126" width="1360" height="330" rx="20" fill="#ffffff" stroke="#dce7df"/>
+  <circle cx="68" cy="158" r="13" fill="#2d8060"/>
+  <text x="68" y="162" text-anchor="middle" class="number">1</text>
+  <text x="92" y="163" class="lane-title">NHẬN DIỆN BỆNH TỪ ẢNH</text>
+  <text x="1340" y="163" text-anchor="end" class="small">9 lớp bệnh / lá lúa khỏe</text>
+
+  <!-- Vision pipeline nodes -->
+  <g>
+    <rect x="58" y="210" width="150" height="142" rx="16" fill="#edf6ef" stroke="#cfe2d3"/>
+    <circle cx="82" cy="237" r="13" fill="#68a678"/><text x="82" y="241" text-anchor="middle" class="number">1</text>
+    <text x="78" y="274" class="node-title">Web / Mobile</text>
+    <text x="78" y="300" class="node-copy">Ảnh lá lúa</text>
+    <text x="78" y="321" class="node-copy">+ thông tin phiên</text>
+  </g>
+  <path d="M210 281H230" stroke="#52766b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="238" y="210" width="174" height="142" rx="16" fill="#edf6ef" stroke="#cfe2d3"/>
+    <circle cx="262" cy="237" r="13" fill="#68a678"/><text x="262" y="241" text-anchor="middle" class="number">2</text>
+    <text x="258" y="274" class="node-title">NestJS API</text>
+    <text x="258" y="300" class="node-copy">Lưu ảnh, tạo lượt quét</text>
+    <text x="258" y="321" class="node-copy">và gửi tác vụ</text>
+  </g>
+  <path d="M414 281H434" stroke="#52766b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="442" y="210" width="150" height="142" rx="16" fill="#f2f4eb" stroke="#e0e4cc"/>
+    <circle cx="466" cy="237" r="13" fill="#91a455"/><text x="466" y="241" text-anchor="middle" class="number">3</text>
+    <text x="462" y="274" class="node-title">RabbitMQ</text>
+    <text x="462" y="300" class="node-copy">scan queue</text>
+    <text x="462" y="321" class="node-copy">xử lý nền</text>
+  </g>
+  <path d="M594 281H614" stroke="#52766b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="622" y="210" width="194" height="142" rx="16" fill="#edf4f7" stroke="#d1e1e8"/>
+    <circle cx="646" cy="237" r="13" fill="#6797ad"/><text x="646" y="241" text-anchor="middle" class="number">4</text>
+    <text x="642" y="274" class="node-title">FastAPI</text>
+    <text x="642" y="300" class="node-copy">Đọc ảnh, xoay đúng chiều</text>
+    <text x="642" y="321" class="node-copy">RGB · resize · normalize</text>
+  </g>
+  <path d="M818 281H838" stroke="#52766b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="846" y="210" width="176" height="142" rx="16" fill="#eef0fb" stroke="#d9dcf1"/>
+    <circle cx="870" cy="237" r="13" fill="#777cb5"/><text x="870" y="241" text-anchor="middle" class="number">5</text>
+    <text x="866" y="274" class="node-title">ViT Backbone</text>
+    <text x="866" y="300" class="node-copy">Patch 16×16</text>
+    <text x="866" y="321" class="node-copy">→ feature vector</text>
+  </g>
+  <path d="M1024 281H1044" stroke="#52766b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="1052" y="210" width="176" height="142" rx="16" fill="#fbf1e6" stroke="#ead8bd"/>
+    <circle cx="1076" cy="237" r="13" fill="#c28a46"/><text x="1076" y="241" text-anchor="middle" class="number">6</text>
+    <text x="1072" y="274" class="node-title">MoE Classifier</text>
+    <rect x="1060" y="290" width="50" height="25" rx="8" fill="#fff" stroke="#ead8bd"/><text x="1085" y="307" text-anchor="middle" class="chip-small">Expert 1</text>
+    <rect x="1115" y="290" width="50" height="25" rx="8" fill="#fff" stroke="#ead8bd"/><text x="1140" y="307" text-anchor="middle" class="chip-small">Expert 2</text>
+    <rect x="1170" y="290" width="50" height="25" rx="8" fill="#fff" stroke="#ead8bd"/><text x="1195" y="307" text-anchor="middle" class="chip-small">Expert 3</text>
+    <text x="1062" y="337" class="node-copy" font-size="11">Gate trộn 3 Expert</text>
+  </g>
+  <path d="M1230 281H1250" stroke="#52766b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="1258" y="210" width="122" height="142" rx="16" fill="#e8f4ed" stroke="#c9e1d2"/>
+    <circle cx="1282" cy="237" r="13" fill="#2d8060"/><text x="1282" y="241" text-anchor="middle" class="number">7</text>
+    <text x="1278" y="274" class="node-title" font-size="14">Kết quả</text>
+    <text x="1278" y="300" class="node-copy">Nhãn</text>
+    <text x="1278" y="321" class="node-copy">+ độ tin cậy</text>
+    <text x="1278" y="340" class="small">→ MongoDB</text>
+  </g>
+
+  <text x="58" y="416" class="small">Huấn luyện: dữ liệu lá lúa có nhãn · augmentation · loss phân loại và regularization cho các Expert/Gating.</text>
+
+  <rect x="40" y="480" width="1360" height="290" rx="20" fill="#ffffff" stroke="#dce7df"/>
+  <circle cx="68" cy="512" r="13" fill="#2d8060"/>
+  <text x="68" y="516" text-anchor="middle" class="number">2</text>
+  <text x="92" y="517" class="lane-title">TƯ VẤN VÀ LỘ TRÌNH CHĂM SÓC</text>
+
+  <g>
+    <rect x="58" y="558" width="205" height="142" rx="16" fill="#edf6ef" stroke="#cfe2d3"/>
+    <text x="78" y="591" class="node-title">Đầu vào tư vấn</text>
+    <text x="78" y="619" class="node-copy">Nhãn bệnh từ bước 1</text>
+    <text x="78" y="640" class="node-copy">+ câu hỏi người dùng</text>
+    <text x="78" y="672" class="small">/chat · /plant_garden</text>
+  </g>
+  <path d="M265 629H293" stroke="#2d8060" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <g>
+    <rect x="302" y="558" width="180" height="142" rx="16" fill="#edf4f7" stroke="#d1e1e8"/>
+    <text x="322" y="591" class="node-title">RAG retrieval</text>
+    <text x="322" y="619" class="node-copy">Embedding câu hỏi</text>
+    <text x="322" y="640" class="node-copy">tìm tài liệu liên quan</text>
+    <text x="322" y="672" class="small">top-k · lọc theo bệnh</text>
+  </g>
+  <path d="M484 629H512" stroke="#2d8060" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <g>
+    <rect x="521" y="558" width="230" height="142" rx="16" fill="#f2f4eb" stroke="#e0e4cc"/>
+    <text x="541" y="591" class="node-title">Knowledge Base</text>
+    <rect x="541" y="608" width="190" height="28" rx="8" fill="#fff" stroke="#e0e4cc"/><text x="636" y="627" text-anchor="middle" class="chip">Vietnamese SBERT</text>
+    <rect x="541" y="644" width="190" height="28" rx="8" fill="#fff" stroke="#e0e4cc"/><text x="636" y="663" text-anchor="middle" class="chip">Chroma + tài liệu nông nghiệp</text>
+  </g>
+  <path d="M753 629H781" stroke="#2d8060" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <g>
+    <rect x="790" y="558" width="208" height="142" rx="16" fill="#f4eff9" stroke="#e0d7ed"/>
+    <text x="810" y="591" class="node-title">LLM</text>
+    <text x="810" y="619" class="node-copy">Prompt = câu hỏi + nhãn</text>
+    <text x="810" y="640" class="node-copy">+ đoạn RAG tìm được</text>
+    <text x="810" y="672" class="small">Gemini theo README cũ</text>
+  </g>
+  <path d="M1000 629H1028" stroke="#2d8060" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <g>
+    <rect x="1037" y="558" width="343" height="142" rx="16" fill="#e8f4ed" stroke="#c9e1d2"/>
+    <text x="1060" y="591" class="node-title">Kết quả cho người dùng</text>
+    <text x="1060" y="619" class="node-copy">Chat: giải thích và hướng dẫn xử lý</text>
+    <text x="1060" y="642" class="node-copy">My Garden: phác đồ chăm sóc theo ngày</text>
+    <text x="1060" y="675" class="small">Backend lưu hội thoại / lộ trình</text>
+  </g>
+
+  <text x="58" y="741" class="small">RAG giúp bổ sung nguồn tham khảo; chất lượng câu trả lời phụ thuộc vào độ đầy đủ và đúng đắn của knowledge base.</text>
+</svg>

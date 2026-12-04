@@ -1,10 +1,11 @@
 import io
+import asyncio
+import os
 import traceback
 
 from fastapi import APIRouter, File, UploadFile
 from PIL import Image
 
-from ai.model import predict_pil_image
 from ai.schemas import PredictResp
 
 router = APIRouter()
@@ -29,24 +30,34 @@ async def predict_endpoint(file: UploadFile = File(...)):
 
         pil = pil.convert("RGB")
 
-        # Dự đoán
-        pred = predict_pil_image(pil, conf_threshold=0.0, top_k=3)
+        # Ưu tiên Ollama vision để không cần checkpoint ViT riêng.
+        if os.environ.get("AI_VISION_PROVIDER", "ollama").strip().lower() == "ollama":
+            from ai.ollama_client import classify_plant_image
+
+            pred = await asyncio.to_thread(classify_plant_image, pil)
+        else:
+            from ai.model import predict_pil_image
+
+            pred = await asyncio.to_thread(
+                predict_pil_image, pil, conf_threshold=0.0, top_k=3
+            )
         top = pred.get("top", {})
         yolo_label = top.get("label")
         confidence = float(top.get("confidence", 0.0))
 
-        if confidence < 0.7:
+        if not yolo_label or yolo_label == "unknown":
             return {
                 "success": False,
                 "yolo_label": yolo_label,
                 "confidence": confidence,
-                "error": f"Độ tin cậy thấp ({confidence:.2f}). Vui lòng chụp rõ hơn.",
+                "error": "Không nhận diện được ảnh. Hãy chụp rõ phần lá lúa.",
             }
 
         return {
             "success": True,
             "yolo_label": yolo_label,
             "confidence": confidence,
+            "answer": pred.get("explanation"),
         }
     except Exception as e:
         traceback.print_exc()

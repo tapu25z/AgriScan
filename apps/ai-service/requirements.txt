@@ -1,22 +1,5 @@
-# --- Web framework ---
 fastapi
-uvicorn
+uvicorn[standard]
 python-multipart
-
-# --- LLM (Claude / Anthropic) ---
-anthropic
 python-dotenv
-
-# --- Model inference (ViT-MoE) ---
-torch
-torchvision
-numpy
-timm
 Pillow
-
-# --- RAG (Chroma + embeddings) ---
-langchain-core
-langchain-community
-langchain-huggingface
-sentence-transformers
-chromadb

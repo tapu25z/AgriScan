@@ -3,10 +3,20 @@ import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import * as express from 'express';
+import { mkdirSync } from 'fs';
+import { join } from 'path';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
+  const port = Number(configService.get<string>('PORT', '4000'));
+  const uploadDir = configService.get<string>(
+    'LOCAL_UPLOAD_DIR',
+    join(process.cwd(), 'uploads'),
+  );
+  mkdirSync(uploadDir, { recursive: true });
+  app.use('/uploads', express.static(uploadDir));
 
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.RMQ,
@@ -32,13 +42,16 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
-  app.enableCors({
-    origin: [
+  const allowedOrigins = [
       'http://localhost:8081', // Expo Web
       'http://localhost:3000', // Next.js dev
-      // Thêm domain production sau khi deploy
-      // 'https://agriscan.ai',
-    ],
+      ...(configService.get<string>('WEB_ORIGIN', '')
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)),
+    ];
+  app.enableCors({
+    origin: allowedOrigins,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -56,7 +69,6 @@ async function bootstrap() {
   // trước khi nhận HTTP request
   await app.startAllMicroservices();
 
-  const port = configService.get<number>('PORT', 4000);
   await app.listen(port);
   console.log(
     `🚀 Backend Agri-Scan AI đang chạy tại: http://localhost:${port}`,

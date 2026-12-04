@@ -1,0 +1,7 @@
+# Optional: install only when RAG_ENABLED=true and data/plant_knowledge.json exists.
+-r requirements.txt
+langchain-core
+langchain-community
+langchain-huggingface
+sentence-transformers
+chromadb
