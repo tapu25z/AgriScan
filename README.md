@@ -226,9 +226,39 @@ The data-processing pipeline is designed end-to-end to optimize the user experie
 2.  **Inference:** ViT-MoE extracts features and produces the classification result.
 3.  **Response optimization:** The diagnosis result is fed into the RAG system so the LLM (Gemini) generates a personalized care calendar.
 
-<p align="center">
-<img src="docs/assets/img/ai-architecture.svg" alt="Agri-Scan AI architecture: ViT-MoE disease recognition followed by RAG and LLM care advice" width="100%">
-</p>
+```mermaid
+flowchart TB
+  subgraph vision["1. Nhận diện ảnh · FastAPI /predict"]
+    direction LR
+    predict["FastAPI /predict<br/>Ảnh lá lúa"] --> preprocess["Tiền xử lý<br/>EXIF · RGB · resize · normalize"]
+    preprocess --> vit["ViT Backbone<br/>chia patch · trích xuất đặc trưng"]
+    vit --> gating["Gating Network<br/>tính trọng số cho 3 Expert"]
+    gating --> experts["MoE Classifier<br/>Expert 1 · Expert 2 · Expert 3"]
+    experts --> result["Kết quả<br/>nhãn bệnh + confidence"]
+  end
+
+  subgraph advice["2. Tư vấn · FastAPI /chat và /plant_garden"]
+    direction LR
+    endpoint["FastAPI endpoint<br/>nhãn bệnh + câu hỏi"] --> retrieval["RAG retrieval<br/>embedding câu hỏi, tìm tài liệu"]
+    knowledge["Knowledge Base<br/>Vietnamese SBERT + Chroma"] --> retrieval
+    retrieval --> prompt["Prompt<br/>câu hỏi + nhãn + ngữ cảnh RAG"]
+    prompt --> llm["LLM<br/>Gemini theo README cũ"]
+    llm --> answer["Trả lời tư vấn<br/>hoặc lộ trình chăm sóc JSON"]
+  end
+
+  result -.->|nhãn bệnh| endpoint
+
+  classDef api fill:#eaf3f6,stroke:#6797ad,color:#203a33
+  classDef model fill:#eef0fb,stroke:#777cb5,color:#203a33
+  classDef moe fill:#fbf1e6,stroke:#c28a46,color:#203a33
+  classDef rag fill:#f2f4eb,stroke:#91a455,color:#203a33
+  classDef output fill:#e8f4ed,stroke:#2d8060,color:#203a33
+  class predict,preprocess,endpoint api
+  class vit,gating model
+  class experts,llm moe
+  class retrieval,knowledge,prompt rag
+  class result,answer output
+```
 
 ### 3.5. Experimental Results 
 Based on the test report, the model achieves extremely impressive performance with an **Overall Accuracy of 99.49%**.
