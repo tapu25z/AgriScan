@@ -5,8 +5,10 @@ node_modules/
 
 # --- Environment Variables ---
 .env
+.env.spring
 .env.*
 !.env.example
+!.env.spring.example
 
 # --- Logs & Debug ---
 npm-debug.log*

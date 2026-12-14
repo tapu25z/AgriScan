@@ -28,6 +28,8 @@
     "test": "pnpm -r run test",
     "dev:web": "pnpm --filter web dev",
     "dev:mobile": "pnpm --filter mobile start",
+    "dev:backend:spring": "mvn -f apps/backend-spring/pom.xml spring-boot:run",
+    "build:backend:spring": "mvn -f apps/backend-spring/pom.xml -DskipTests package",
     "dev:all": "pnpm -r --parallel run dev",
     "local:up": "bash scripts/local-up.sh",
     "local:down": "docker compose -f infra/docker-compose/docker-compose.yml down",
