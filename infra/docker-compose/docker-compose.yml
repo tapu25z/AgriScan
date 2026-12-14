@@ -59,7 +59,7 @@ services:
       timeout: 5s
       retries: 12
 
-  # Local SMTP inbox: verification codes are visible at http://localhost:8025.
+  # Local SMTP inbox: password-reset OTPs are visible at http://localhost:8025.
   mailpit:
     image: axllent/mailpit:latest
     container_name: asa-mailpit
@@ -92,7 +92,7 @@ services:
   # 4. AI SERVICE (PYTHON)
   ai-service:
     build:
-      context: ../../apps/ai-service
+      context: ../../chatbot
       dockerfile: Dockerfile
     container_name: asa-ai
     restart: always
@@ -104,7 +104,7 @@ services:
     env_file:
       - ../../.env 
     volumes:
-      - ../../apps/ai-service/models:/app/models
+      - ../../chatbot/models:/app/models
     networks:
       - agri-net
     healthcheck:
@@ -117,7 +117,7 @@ services:
   backend:
     build:
       context: ../../
-      dockerfile: apps/backend/Dockerfile
+      dockerfile: backend/api/Dockerfile
     container_name: asa-backend
     restart: always
     ports:
@@ -147,7 +147,7 @@ services:
   web:
     build:
       context: ../../
-      dockerfile: apps/web/Dockerfile
+      dockerfile: frontend/web/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
     container_name: asa-web

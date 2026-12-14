@@ -41,15 +41,6 @@ export interface IUserCreate {
   role?: UserRole;
 }
 
-// Dùng riêng cho luồng OAuth (không cần password)
-export interface IOAuthUserCreate {
-  email: string;
-  fullName: string;
-  avatar?: string;
-  provider: AuthProvider;
-  providerId: string;
-}
-
 export interface IUserLogin {
   email: string;
   password: string;

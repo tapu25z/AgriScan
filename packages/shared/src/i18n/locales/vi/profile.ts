@@ -16,7 +16,7 @@ export const profile = {
   // Thiết lập mật khẩu
   setPassword: "Thiết lập mật khẩu",
   setPasswordDesc:
-    "Bạn đã đăng nhập bằng Google. Hãy thiết lập mật khẩu để có thể đăng nhập bằng email trong tương lai.",
+    "Tạo mật khẩu để đăng nhập bằng email.",
   setPasswordSuccess: "Thiết lập mật khẩu thành công!",
   setPasswordPlaceholder: "Ít nhất 8 ký tự, có chữ hoa, chữ thường và số",
   savePassword: "Lưu mật khẩu",

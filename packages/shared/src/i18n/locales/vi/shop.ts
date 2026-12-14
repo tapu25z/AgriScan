@@ -1,6 +1,6 @@
 /** Cửa hàng: danh sách, chi tiết sản phẩm, giỏ hàng, thanh toán, đơn hàng. */
 export const shop = {
-  // Danh mục (mã danh mục gửi lên API nằm ở apps/web/src/constants/shop.constants.ts)
+  // Danh mục (mã danh mục gửi lên API nằm ở frontend/web/src/constants/shop.constants.ts)
   categoryAll: "Tất cả",
   categoryFertilizer: "Phân bón",
   categoryPesticide: "Thuốc BVTV",

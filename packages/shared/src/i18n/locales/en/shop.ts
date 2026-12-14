@@ -1,6 +1,6 @@
 /** Shop: listing, product detail, cart, checkout, orders. */
 export const shop = {
-  // Categories (API codes live in apps/web/src/constants/shop.constants.ts)
+  // Categories (API codes live in frontend/web/src/constants/shop.constants.ts)
   categoryAll: "All",
   categoryFertilizer: "Fertiliser",
   categoryPesticide: "Pesticides",

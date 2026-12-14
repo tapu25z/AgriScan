@@ -92,7 +92,7 @@ export const weather = {
    *
    * KEY chính là chuỗi `description` mà OWM trả về (tiếng Anh, chữ thường).
    * Bản `en` giữ nguyên câu tiếng Anh đã viết hoa cho đẹp; bản `vi` là bản dịch.
-   * Trước đây đây là một object VI hardcode trong apps/mobile/app/weather.tsx.
+   * Trước đây đây là một object VI hardcode trong frontend/mobile/app/weather.tsx.
    */
   conditions: {
     "clear sky": "Trời quang đãng",

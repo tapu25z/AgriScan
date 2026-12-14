@@ -20,7 +20,7 @@ Ollama runs on CPU inside Docker Desktop. The default vision and chat model is
 3. Open:
    - Web: <http://localhost:3000>
    - API: <http://localhost:4000/api>
-   - Mailpit inbox for local OTP messages: <http://localhost:8025>
+   - Mailpit inbox for local password-reset OTPs: <http://localhost:8025>
 
 Stop the stack with `pnpm local:down`; inspect logs with `pnpm local:logs`.
 Local `.env` values and data volumes are for development only.
@@ -30,6 +30,6 @@ configured vision model.
 
 Vision output is an estimate from a general purpose model. Its confidence value
 is not calibrated like the project's separately trained ViT-MoE checkpoint.
-To use that checkpoint instead, install `apps/ai-service/requirements-vit.txt`,
-add `vit_moe_best.pth` and `class_to_idx.json` under `apps/ai-service/models/`,
+To use that checkpoint instead, install `chatbot/requirements-vit.txt`,
+add `vit_moe_best.pth` and `class_to_idx.json` under `chatbot/models/`,
 and set `AI_VISION_PROVIDER=vit_moe`.

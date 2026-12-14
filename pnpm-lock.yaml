@@ -8,7 +8,7 @@ importers:
 
   .: {}
 
-  apps/backend:
+  backend/api:
     dependencies:
       '@agri-scan/database':
         specifier: workspace:^
@@ -207,7 +207,7 @@ importers:
         specifier: ^8.20.0
         version: 8.56.1(eslint@9.39.3(jiti@2.6.1))(typescript@5.9.3)
 
-  apps/mobile:
+  frontend/mobile:
     dependencies:
       '@agri-scan/shared':
         specifier: workspace:^
@@ -301,7 +301,7 @@ importers:
         specifier: ~5.9.2
         version: 5.9.3
 
-  apps/web:
+  frontend/web:
     dependencies:
       '@agri-scan/shared':
         specifier: workspace:^

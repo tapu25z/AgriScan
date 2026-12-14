@@ -4,7 +4,7 @@
  * Cố ý KHÔNG import React ở bất kỳ đâu trong thư mục i18n này:
  * packages/shared không bật "jsx" trong tsconfig, và backend cũng import
  * @agri-scan/shared — kéo React vào đây sẽ làm bẩn cây phụ thuộc của backend.
- * Phần React Context nằm ở từng app (apps/web, apps/mobile).
+ * Phần React Context nằm ở từng app (frontend/web, frontend/mobile).
  */
 
 /** Các ngôn ngữ được hỗ trợ. Thêm ngôn ngữ mới = thêm vào đây + một thư mục locales/<mã>. */

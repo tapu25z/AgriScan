@@ -44,11 +44,6 @@ export const auth = {
   and: "và",
   privacyPolicy: "Chính sách bảo mật",
 
-  // Đăng nhập mạng xã hội
-  orContinueWith: "Hoặc đăng ký bằng",
-  google: "Google",
-  facebook: "Facebook",
-
   // Chuyển qua lại
   noAccount: "Chưa có tài khoản?",
   registerNow: "Đăng ký ngay",
@@ -96,11 +91,11 @@ export const auth = {
   resetSuccess: "Đổi mật khẩu thành công! Đang chuyển tới trang đăng nhập...",
   setPasswordTitle: "Tạo mật khẩu",
   setPasswordSubtitle:
-    "Tài khoản của bạn đăng nhập bằng mạng xã hội. Tạo mật khẩu để đăng nhập trực tiếp.",
+    "Tạo mật khẩu để đăng nhập bằng email.",
   setPasswordButton: "Tạo mật khẩu",
 
   // OTP
-  otpTitle: "Xác thực email",
+  otpTitle: "Xác thực mã OTP",
   otpSubtitle: "Chúng tôi đã gửi mã 6 chữ số tới {email}",
   otpLabel: "Mã xác thực",
   otpButton: "Xác thực",
@@ -114,12 +109,6 @@ export const auth = {
   otpResendNew: "Gửi lại mã mới",
   otpResendFailed: "Không thể gửi lại mã. Thử lại sau.",
   otpResentMessage: "Mã OTP mới đã được gửi đến email của bạn.",
-
-  // OAuth callback
-  callbackProcessing: "Đang hoàn tất đăng nhập...",
-  callbackFailed: "Đăng nhập thất bại. Vui lòng thử lại.",
-  callbackSyncing: "Đang đồng bộ tài khoản...",
-  callbackWait: "Vui lòng chờ trong giây lát",
 
   // Thông báo lỗi của zod — dùng làm key, không hiển thị trực tiếp
   validation: {
@@ -149,10 +138,7 @@ export const auth = {
   mEmailPlaceholder: "Ví dụ: agriscan@gmail.com",
   mPasswordPlaceholder: "Nhập mật khẩu của bạn",
   mLoginButton: "Đăng nhập ngay",
-  mOrLoginWith: "Hoặc đăng nhập bằng",
   mNoAccount: "Bạn chưa có tài khoản? ",
-  mSyncingAccount: "Đang đồng bộ tài khoản...",
-  mSyncFailed: "Quá trình đồng bộ tài khoản thất bại.",
   mFillEmailPassword: "Vui lòng nhập đầy đủ email và mật khẩu.",
   mMustAgreeTerms:
     "Vui lòng đọc và đồng ý với Điều khoản sử dụng của Agri-Scan.",
@@ -217,10 +203,10 @@ export const auth = {
   mResetSuccessMessage: "Mật khẩu của bạn đã được cập nhật!",
   mResetFailed: "Đổi mật khẩu thất bại. Phiên có thể đã hết hạn.",
 
-  // Tạo mật khẩu (sau đăng nhập mạng xã hội)
+  // Tạo mật khẩu
   mSetPasswordTitle: "Bảo mật tài khoản",
   mSetPasswordSubtitle:
-    "Bạn vừa đăng nhập bằng Mạng xã hội. Vui lòng tạo mật khẩu để có thể đăng nhập bằng Email cho các lần sau.",
+    "Tạo mật khẩu để đăng nhập bằng email.",
   mSetPasswordPlaceholder: "Nhập mật khẩu (Tối thiểu 6 ký tự)",
   mRepeatNewPasswordPlaceholder: "Nhập lại mật khẩu mới",
   mSetPasswordSubmit: "Hoàn tất & Đăng nhập",

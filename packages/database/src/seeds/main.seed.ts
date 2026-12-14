@@ -13,7 +13,7 @@ import weatherRulesData from './weather-rules.seed';
 import productsData from './products.seed';
 import ordersData from './orders.seed';
 
-dotenv.config({ path: path.resolve(__dirname, '../../../../apps/backend/.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../../../backend/api/.env') });
 
 async function runMasterSeed() {
   const URI = process.env.DB_URI || 'mongodb://admin:secretPassword@localhost:27018/agriscan?authSource=admin';

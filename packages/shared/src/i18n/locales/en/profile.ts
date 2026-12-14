@@ -16,7 +16,7 @@ export const profile = {
   // Set password
   setPassword: "Set a password",
   setPasswordDesc:
-    "You signed in with Google. Set a password so you can also sign in with your email in future.",
+    "Add a password so you can sign in with your email.",
   setPasswordSuccess: "Password set successfully!",
   setPasswordPlaceholder:
     "At least 8 characters with upper case, lower case and a number",

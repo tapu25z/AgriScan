@@ -44,11 +44,20 @@ coverage/
 .turbo/
 .vercel/
 
-# --- Python (ai-service) ---
+# --- Python (chatbot service) ---
 venv/
 .venv/
 __pycache__/
 *.pyc
+
+# Local model weights and generated datasets
+*.h5
+*.pt
+*.onnx
+**/datasets/
+**/data/
+**/temp/
+.ipynb_checkpoints/
 
 # --- Generated / snapshot artifacts ---
 project_tree.txt

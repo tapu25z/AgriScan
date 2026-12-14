@@ -1,6 +1,15 @@
 # AGRI-SCAN-AI Architecture
 
-A **pnpm workspace** monorepo: 4 apps (`backend`, `ai-service`, `web`, `mobile`) + 2 shared packages (`@agri-scan/database`, `@agri-scan/shared`).
+A **pnpm workspace** monorepo grouped by responsibility: `frontend/web`, `frontend/mobile`, `backend/api` (NestJS), `backend/spring` (migration), and `chatbot` (FastAPI VLM/RAG), plus 2 shared packages (`@agri-scan/database`, `@agri-scan/shared`).
+
+```text
+frontend/          Web and mobile clients
+backend/           Product APIs (NestJS active, Spring migration)
+chatbot/           Vision, VLM, and RAG endpoints
+packages/          Shared database and TypeScript packages
+infra/             Docker Compose configuration
+scripts/           Local development helpers
+```
 
 ## Overall diagram
 
@@ -52,9 +61,9 @@ A **pnpm workspace** monorepo: 4 apps (`backend`, `ai-service`, `web`, `mobile`)
 ## Boundaries & dependencies
 | Component | Depends on | Provides |
 |-----------|------------|----------|
-| web / mobile | backend (REST) | UI |
-| backend | MongoDB, Redis, RabbitMQ, GCS, ai-service, SMTP, OAuth | REST `/api`, auth, business logic |
-| ai-service | model weights, Chroma, Gemini | `/predict`, `/chat` |
+| frontend/web, frontend/mobile | backend/api (REST) | UI |
+| backend/api | MongoDB, Redis, RabbitMQ, GCS, chatbot, SMTP, OAuth | REST `/api`, auth, business logic |
+| chatbot | model weights, Chroma, VLM | `/predict`, `/chat` |
 | @agri-scan/database | MongoDB | Mongoose models + seeds |
 | @agri-scan/shared | — | zod schemas, utils (used by web/mobile) |
 
@@ -77,5 +86,5 @@ A **pnpm workspace** monorepo: 4 apps (`backend`, `ai-service`, `web`, `mobile`)
 
 **Remaining (proposed):**
 - FastAPI `on_event("startup")` is deprecated → should use `lifespan`.
-- Backend CORS/`OAUTH_SUCCESS_REDIRECT` hardcode localhost — need env-based configuration for production.
+- Backend CORS defaults to localhost; set `WEB_ORIGIN` for production.
 - The My Garden catalog (`MOCK_PLANTS`) is currently static data — should be sourced from `plant.service`/backend.

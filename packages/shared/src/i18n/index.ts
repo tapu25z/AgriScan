@@ -1,8 +1,8 @@
 /**
- * Lõi đa ngôn ngữ dùng chung cho apps/web và apps/mobile.
+ * Lõi đa ngôn ngữ dùng chung cho frontend/web và frontend/mobile.
  *
  * Ở đây chỉ có dữ liệu + hàm thuần. Phần React Context nằm trong từng app
- * (apps/web/src/context/I18nContext.tsx, apps/mobile/context/I18nContext.tsx)
+ * (frontend/web/src/context/I18nContext.tsx, frontend/mobile/context/I18nContext.tsx)
  * vì mỗi nền tảng lưu lựa chọn ngôn ngữ ở một nơi khác nhau.
  */
 export * from "./types";

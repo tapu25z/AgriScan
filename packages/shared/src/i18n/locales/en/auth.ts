@@ -37,11 +37,6 @@ export const auth = {
   and: "and",
   privacyPolicy: "Privacy Policy",
 
-  // Social sign-in
-  orContinueWith: "Or continue with",
-  google: "Google",
-  facebook: "Facebook",
-
   // Cross links
   noAccount: "Don't have an account?",
   registerNow: "Sign up now",
@@ -89,11 +84,11 @@ export const auth = {
   resetSuccess: "Password changed! Redirecting to sign in...",
   setPasswordTitle: "Set a password",
   setPasswordSubtitle:
-    "Your account signs in through social login. Set a password to sign in directly.",
+    "Add a password so you can sign in with your email.",
   setPasswordButton: "Set password",
 
   // OTP
-  otpTitle: "Verify your email",
+  otpTitle: "Verify code",
   otpSubtitle: "We sent a 6-digit code to {email}",
   otpLabel: "Verification code",
   otpButton: "Verify",
@@ -107,12 +102,6 @@ export const auth = {
   otpResendNew: "Send a new code",
   otpResendFailed: "Could not resend the code. Try again later.",
   otpResentMessage: "A new OTP has been sent to your email.",
-
-  // OAuth callback
-  callbackProcessing: "Completing sign-in...",
-  callbackFailed: "Sign-in failed. Please try again.",
-  callbackSyncing: "Syncing your account...",
-  callbackWait: "This will only take a moment",
 
   // zod messages — used as keys, never rendered directly
   validation: {
@@ -142,10 +131,7 @@ export const auth = {
   mEmailPlaceholder: "e.g. agriscan@gmail.com",
   mPasswordPlaceholder: "Enter your password",
   mLoginButton: "Sign in",
-  mOrLoginWith: "Or sign in with",
   mNoAccount: "Don't have an account? ",
-  mSyncingAccount: "Syncing your account...",
-  mSyncFailed: "Account sync failed.",
   mFillEmailPassword: "Please enter both your email and password.",
   mMustAgreeTerms:
     "Please read and accept Agri-Scan's Terms of Use.",
@@ -209,10 +195,10 @@ export const auth = {
   mResetSuccessMessage: "Your password has been updated!",
   mResetFailed: "Password change failed. Your session may have expired.",
 
-  // Set password (after social sign-in)
+  // Set password
   mSetPasswordTitle: "Secure your account",
   mSetPasswordSubtitle:
-    "You signed in with a social account. Create a password so you can also sign in with your email in future.",
+    "Create a password to sign in with your email.",
   mSetPasswordPlaceholder: "Enter a password (at least 6 characters)",
   mRepeatNewPasswordPlaceholder: "Re-enter the new password",
   mSetPasswordSubmit: "Finish & sign in",

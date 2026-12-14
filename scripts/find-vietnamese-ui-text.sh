@@ -8,7 +8,7 @@
 
 VN='[àáâãèéêìíòóôõùúýăđĩũơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĐĨŨƠƯẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼẾỀỂỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴỶỸ]'
 
-TARGETS=${*:-"apps/web/src apps/mobile/app apps/mobile/components"}
+TARGETS=${*:-"frontend/web/src frontend/mobile/app frontend/mobile/components"}
 
 # Bỏ qua các dòng chỉ là comment (// ... /* ... * ... {/* ...)
 grep -rnE "$VN" $TARGETS 2>/dev/null \

@@ -41,7 +41,7 @@ export const registerSchema = z.object({
   path: ["confirmPassword"],
 });
 
-// Schema cho ô nhập OTP 6 chữ số (xác thực đăng ký)
+// Schema cho OTP 6 chữ số khi khôi phục mật khẩu
 export const otpSchema = z.object({
   otp: z.string()
     .length(6, { message: `${V}.otpLength` })

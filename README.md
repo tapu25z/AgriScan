@@ -21,6 +21,21 @@
 * **Dataset:** [Rice Leaf Diseases Detection - Kaggle](https://www.kaggle.com/datasets/loki4514/rice-leaf-diseases-detection)
 * **Split data (Train/Val/Test):** [Google Drive](https://drive.google.com/drive/folders/1Ebmeq0fpYecxsK6QEL-sqtjTGGQbUFB6?usp=sharing)
 
+## Repository Layout
+
+```text
+frontend/
+  web/       Next.js web app
+  mobile/    Expo mobile app
+backend/
+  api/       NestJS API used by the local Docker stack
+  spring/    Spring Boot migration, run separately
+chatbot/     FastAPI vision, VLM, and RAG service
+packages/    Shared database and TypeScript packages
+infra/       Docker Compose and deployment configuration
+scripts/     Local development helpers
+```
+
 ## Table of Contents 
 * [I. Project Overview](#i-project-overview)
 * [II. Product Features](#ii-product-features)

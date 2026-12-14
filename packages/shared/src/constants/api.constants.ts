@@ -3,16 +3,12 @@ export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/api/auth/login",
     REGISTER: "/api/auth/register",
-    REGISTER_VERIFY: "/api/auth/register/verify",
-    REGISTER_RESEND: "/api/auth/register/resend",
     LOGOUT: "/api/auth/logout",
     REFRESH: "/api/auth/refresh",
     PROFILE: "/api/auth/profile",
     FORGOT_PASSWORD: "/api/auth/forgot-password",
     VERIFY_OTP: "/api/auth/verify-otp",
     RESET_PASSWORD: "/api/auth/reset-password",
-    GOOGLE_LOGIN: "/api/auth/google",
-    FACEBOOK_LOGIN: "/api/auth/facebook",
     SET_PASSWORD: "/api/auth/set-password",
   },
 
