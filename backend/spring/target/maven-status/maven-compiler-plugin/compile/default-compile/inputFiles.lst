@@ -6,6 +6,9 @@
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/common/ApiExceptionHandler.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/config/SecurityConfig.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/config/StaticFilesConfig.java
+/Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/garden/GardenController.java
+/Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/garden/GardenPlant.java
+/Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/garden/GardenPlantRepository.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/orders/CreateOrderPayload.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/orders/Order.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/orders/OrderController.java
@@ -33,6 +36,7 @@
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/scan/ScanHistory.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/scan/ScanHistoryRepository.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/scan/ScanService.java
+/Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/scan/SupabaseStorageService.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/users/Plan.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/users/User.java
 /Users/taybui/Documents/ChatGPT/agri-scan-ai/backend/spring/src/main/java/com/agriscan/users/UserController.java
