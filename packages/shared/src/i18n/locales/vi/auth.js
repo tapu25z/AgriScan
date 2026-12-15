@@ -21,6 +21,7 @@ exports.auth = {
     registerSubtitle: "Bắt đầu hành trình quản lý vườn cây thông minh",
     registerButton: "Tạo tài khoản",
     registerFailed: "Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.",
+    registerConnectionFailed: "Không kết nối được máy chủ đăng ký. Hãy thử lại sau.",
     // Trường nhập liệu
     email: "Email",
     emailPlaceholder: "name@example.com",

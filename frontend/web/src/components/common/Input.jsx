@@ -1,10 +1,11 @@
 /**
  * Input Component - Component input tái sử dụng
  */
-import { forwardRef } from "react";
+import { forwardRef, useId } from "react";
 import { cn } from "@/lib/utils";
 const Input = forwardRef(({ className, label, error, helperText, id, ...props }, ref) => {
-    const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+    const generatedId = useId();
+    const inputId = id || generatedId;
     return (<div className="w-full">
         {label && (<label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1">
             {label}

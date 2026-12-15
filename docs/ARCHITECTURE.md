@@ -1,10 +1,10 @@
 # AGRI-SCAN-AI Architecture
 
-A **pnpm workspace** monorepo grouped by responsibility: `frontend/web`, `frontend/mobile`, `backend/api` (NestJS), `backend/spring` (migration), and `chatbot` (FastAPI VLM/RAG), plus 2 shared packages (`@agri-scan/database`, `@agri-scan/shared`).
+A **pnpm workspace** monorepo grouped by responsibility: `frontend/web`, `frontend/mobile`, `backend/spring` (active Spring Boot API), `backend/api` (legacy NestJS API, not in the default runtime), and `chatbot` (FastAPI VLM/RAG). `@agri-scan/shared` contains client schemas and utilities.
 
 ```text
 frontend/          Web and mobile clients
-backend/           Product APIs (NestJS active, Spring migration)
+backend/           Product APIs (Spring Boot active; NestJS legacy)
 chatbot/           Vision, VLM, and RAG endpoints
 packages/          Shared database and TypeScript packages
 infra/             Docker Compose configuration
@@ -21,54 +21,34 @@ scripts/           Local development helpers
               │  HTTPS (REST /api)  │
               └──────────┬──────────┘
                          ▼
-                 ┌───────────────┐        ┌──────────┐
-                 │    backend    │◀──────▶│  Redis   │ (cache)
-                 │   (NestJS)    │        └──────────┘
-                 │  prefix /api  │        ┌──────────┐
-                 │               │◀──────▶│ MongoDB  │ (Mongoose models)
-                 └───┬───────┬───┘        └──────────┘
-                     │       │            ┌──────────┐
-                GCS  │       │  publish   │   GCS    │ (images)
-            (images)◀┘       ▼            └──────────┘
-                     ┌──────────────┐
-                     │  RabbitMQ    │  scan_queue (prefetch 1)
-                     │  (job queue) │  chat_queue (prefetch 5)
-                     └──────┬───────┘
-                            │ consumer (ai-scan.consumer.ts) pulls a job
-                            │ then calls HTTP  ▼
-                     ┌──────────────────────────┐
-                     │        ai-service        │
-                     │        (FastAPI)         │
-                     │  /predict  → ViT-MoE+YOLO│
-                     │  /chat     → RAG + Gemini │
-                     └──────────────────────────┘
+                 ┌───────────────┐        ┌───────────────┐
+                 │ Spring Boot   │◀──────▶│ PostgreSQL    │
+                 │ API /api      │        │ JPA entities  │
+                 └──────┬────────┘        └───────────────┘
+                        │ HTTP
+                        ▼
+                 ┌──────────────┐
+                 │ ai-service   │
+                 │   FastAPI    │
+                 └──────────────┘
 ```
-
-## Image-scan flow (scan)
-1. **Client** (web/mobile) uploads an image → `POST /api/ai-scan/...`.
-2. **backend** stores the image (GCS), creates `ScanHistory (status=PENDING)`, and publishes the `scan.image.requested` event to RabbitMQ.
-3. **ai-scan.consumer** receives the event (manual ack, prefetch 1): downloads the image → `POST {AI_SERVICE_URL}/predict` (multipart).
-4. **ai-service**: YOLO/ViT-MoE inference → returns `{label, confidence}`.
-5. The consumer updates `ScanHistory (status=DONE, result)` and `ack`s. The client polls/receives the result.
-
-## Chatbot flow (chat)
-1. The client sends a question (with disease/plant context) → backend publishes it to `chat_queue`.
-2. consumer → `POST {AI_SERVICE_URL}/chat`.
-3. ai-service: RAG (Chroma + vietnamese-sbert retrieving `plant_knowledge.json`) → builds the prompt → Gemini → responds. Stores `ChatHistory`.
-
-> **Important**: backend ↔ ai-service communication is **HTTP**. RabbitMQ is only used to queue internal jobs (to prevent bottlenecks when the AI is under heavy load). `worker.py` (Python-as-consumer) is legacy architecture and is **not used**.
 
 ## Boundaries & dependencies
 | Component | Depends on | Provides |
 |-----------|------------|----------|
-| frontend/web, frontend/mobile | backend/api (REST) | UI |
-| backend/api | MongoDB, Redis, RabbitMQ, GCS, chatbot, SMTP, OAuth | REST `/api`, auth, business logic |
+| frontend/web, frontend/mobile | Spring API (REST) | UI |
+| backend/spring | PostgreSQL, chatbot (AI routes only) | REST `/api`, auth, plants, products, orders, scans |
 | chatbot | model weights, Chroma, VLM | `/predict`, `/chat` |
-| @agri-scan/database | MongoDB | Mongoose models + seeds |
 | @agri-scan/shared | — | zod schemas, utils (used by web/mobile) |
 
 ## Infrastructure (dev)
-`infra/docker-compose/docker-compose.yml`: `mongodb`, `redis`, `rabbitmq`, `ai-service`, `backend`, `web` on the `agri-net` network; volumes `asa-mongo-data`, `asa-redis-data`, `rabbitmq_data`.
+`infra/docker-compose/docker-compose.yml`: `postgres`, `ollama`, `ai-service`, Spring `backend`, and `web` on `agri-net`; volumes `asa-postgres-data`, `ollama_data`, and `asa-upload-data`.
+
+The legacy NestJS API still contains MongoDB-backed modules for admin reports,
+feedback, weather, garden tracking, and chat sessions. Those routes are not
+started by the default stack and need porting before the legacy API can be
+removed. The PostgreSQL setup starts with a fresh database; no MongoDB data
+migration is included.
 
 ## Technical debt
 

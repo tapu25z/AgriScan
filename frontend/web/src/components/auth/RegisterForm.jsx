@@ -36,8 +36,13 @@ export default function RegisterForm() {
             router.push(withRedirect(`/login?message=registration_success`, redirectParam));
         }
         catch (error) {
-            // Message backend là câu hoàn chỉnh → t() trả nguyên văn; fallback là key i18n
-            const errorMessage = error.response?.data?.message || "auth.registerFailed";
+            // NestJS can return multiple validation messages in one response.
+            const serverMessage = error.response?.data?.message ?? error.response?.data?.detail;
+            const errorMessage = Array.isArray(serverMessage)
+                ? serverMessage.join(" ")
+                : serverMessage || (error.response
+                    ? "auth.registerFailed"
+                    : "auth.registerConnectionFailed");
             setError("root", { type: "server", message: errorMessage });
         }
     };

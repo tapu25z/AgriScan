@@ -2,9 +2,9 @@
 
 ## Run the complete app on your Mac
 
-The default local stack uses Docker Compose for MongoDB, Redis, RabbitMQ,
-Mailpit, Ollama, the NestJS API, the FastAPI AI service, and the Next.js web app.
-Ollama runs on CPU inside Docker Desktop. The default vision and chat model is
+The default local stack uses Docker Compose for PostgreSQL, Ollama, the Spring
+Boot API, the FastAPI AI service, and the Next.js web app. Ollama runs on CPU
+inside Docker Desktop. The default vision and chat model is
 `qwen2.5vl:3b`.
 
 1. Install and start Docker Desktop.
@@ -18,15 +18,14 @@ Ollama runs on CPU inside Docker Desktop. The default vision and chat model is
    the Ollama model on the first run. The first build/model download can take a
    while.
 3. Open:
-   - Web: <http://localhost:3000>
+   - Web: <http://localhost:3001>
    - API: <http://localhost:4000/api>
-   - Mailpit inbox for local password-reset OTPs: <http://localhost:8025>
 
 Stop the stack with `pnpm local:down`; inspect logs with `pnpm local:logs`.
 Local `.env` values and data volumes are for development only.
 
 Ollama vision models can read images; the app sends uploaded photos to the
-configured vision model.
+   configured vision model.
 
 Vision output is an estimate from a general purpose model. Its confidence value
 is not calibrated like the project's separately trained ViT-MoE checkpoint.

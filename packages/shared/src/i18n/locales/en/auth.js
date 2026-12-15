@@ -14,6 +14,7 @@ exports.auth = {
     registerSubtitle: "Start managing your garden the smart way",
     registerButton: "Create account",
     registerFailed: "Registration failed. Please check your details.",
+    registerConnectionFailed: "Could not connect to the registration server. Please try again later.",
     // Fields
     email: "Email",
     emailPlaceholder: "name@example.com",

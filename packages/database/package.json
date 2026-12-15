@@ -1,6 +1,7 @@
 {
   "name": "@agri-scan/database",
   "version": "1.0.0",
+  "description": "Legacy MongoDB/Mongoose models and seeds for the retired NestJS API",
   "main": "dist/index.js",
   "scripts": {
     "build": "node scripts/build.js",

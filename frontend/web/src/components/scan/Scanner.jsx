@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { cn, scanApi } from "@agri-scan/shared";
 import { useT } from "@/context/I18nContext";
+import { useAuth } from "@/hooks/useAuth";
 // Giữ KEY i18n thay vì chuỗi — dịch tại điểm hiển thị, nhờ vậy các hằng số
 // ở cấp module vẫn dùng được (hook chỉ gọi được bên trong component).
 const SUGGESTIONS = [
@@ -201,6 +202,7 @@ function formatScanResultMessage(result, t) {
 }
 export function Scanner() {
     const t = useT();
+    const { user } = useAuth();
     const router = useRouter();
     const [history, setHistory] = useState([]);
     const [currentSessionId, setCurrentSessionId] = useState(null);
@@ -465,7 +467,7 @@ export function Scanner() {
     const handleSuggestion = useCallback((text) => {
         handleSend(text);
     }, [handleSend]);
-    return (<div className="fixed top-16 left-0 w-full h-[calc(100vh-4rem)] flex bg-white overflow-hidden font-sans text-gray-800">
+    return (<div className={`${user ? "relative w-full h-[calc(100vh-4rem)]" : "fixed top-16 left-0 w-full h-[calc(100vh-4rem)]"} flex bg-white overflow-hidden font-sans text-gray-800`}>
       <motion.div initial={false} animate={{
             width: isSidebarOpen ? sidebarWidth : 0,
             opacity: isSidebarOpen ? 1 : 0,

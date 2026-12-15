@@ -5,7 +5,6 @@ exports.footer = exports.nav = void 0;
 exports.nav = {
     home: "Home",
     about: "About",
-    community: "Community",
     myGarden: "My Garden",
     tools: "Tools",
     scan: "AI Diagnosis",
@@ -30,23 +29,10 @@ exports.nav = {
     logout: "Sign out",
 };
 exports.footer = {
-    downloadApp: "Get the Agri-Scan app",
-    downloadOnThe: "Download on the",
-    getItOn: "Get it on",
-    connect: "Follow us",
-    hotline: "Support hotline",
-    technicalSupport: "Technical advice (Free)",
-    accountSupport: "Account support (8AM-10PM)",
-    email: "Email",
+    description: "Tools to help diagnose and care for plants.",
+    contact: "Contact",
     policies: "Policies",
     terms: "Terms of use",
     privacy: "Privacy policy",
-    paymentPolicy: "Payment policy",
-    scanGuide: "Diagnosis guide",
     complaints: "Feedback & Complaints",
-    address: "Address",
-    addressValue: "Lot E2a-7, D1 Street, Saigon Hi-Tech Park, Long Thanh My Ward, Thu Duc City, Ho Chi Minh City",
-    motCertification: "MINISTRY OF INDUSTRY AND TRADE",
-    copyright: "© 2026 Agri-Scan AI Agricultural Technology JSC.",
-    contest: "Website & AI Innovation Contest 2026 - Foundation Track",
 };

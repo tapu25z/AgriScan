@@ -22,13 +22,6 @@ export function HeroSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
           <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }} className="space-y-8">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-green-100 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"/>
-              <span className="text-sm font-medium text-gray-600">
-                {t("landing.badge")}
-              </span>
-            </div>
-
             <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold text-gray-900 leading-[1.1] tracking-tight">
               {t("landing.heroLine1")} <br />
               <span className="text-primary">{t("landing.heroLine2")}</span>{" "}

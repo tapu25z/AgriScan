@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { useT } from "@/context/I18nContext";
-import { Button, LanguageSwitcher } from "@/components/common";
+import { Button } from "@/components/common";
 import { APP_NAME } from "@agri-scan/shared";
 export function Header() {
     const t = useT();
@@ -37,7 +37,6 @@ export function Header() {
 
           {/* Auth buttons */}
           <div className="flex items-center space-x-4">
-            <LanguageSwitcher />
             {isLoading ? (<div className="h-10 w-24 bg-gray-200 animate-pulse rounded-lg"/>) : isAuthenticated ? (<>
                 <span className="text-sm text-gray-600">
                   {t("nav.greeting", { name: user?.fullName ?? "" })}

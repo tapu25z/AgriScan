@@ -30,13 +30,13 @@
     "dev:mobile": "pnpm --filter mobile start",
     "dev:backend:spring": "mvn -f backend/spring/pom.xml spring-boot:run",
     "build:backend:spring": "mvn -f backend/spring/pom.xml -DskipTests package",
-    "dev:all": "pnpm -r --parallel run dev",
+    "dev:all": "pnpm run local:up",
     "local:up": "bash scripts/local-up.sh",
     "local:down": "docker compose -f infra/docker-compose/docker-compose.yml down",
     "local:logs": "docker compose -f infra/docker-compose/docker-compose.yml logs -f",
-    "build:packages": "pnpm --filter \"@agri-scan/database\" --filter \"@agri-scan/shared\" run build",
-    "build:backend": "pnpm run build:packages && pnpm --filter backend run build",
+    "build:packages": "pnpm --filter \"@agri-scan/shared\" run build",
+    "build:backend": "pnpm run build:packages && mvn -f backend/spring/pom.xml -DskipTests package",
     "build:web": "pnpm run build:packages && pnpm --filter web run build",
-    "build": "pnpm run build:packages && pnpm --filter backend run build && pnpm --filter web run build"
+    "build": "pnpm run build:packages && mvn -f backend/spring/pom.xml -DskipTests package && pnpm --filter web run build"
   }
 }

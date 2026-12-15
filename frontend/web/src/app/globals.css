@@ -10,6 +10,20 @@
   --color-bg-soft: #f1f8e9;
 }
 
+.brand-wordmark {
+  font-family: "Avenir Next", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+.brand-agri {
+  color: #2e7d32;
+}
+
+.brand-scan {
+  color: #c27816;
+}
+
 html {
   scroll-behavior: smooth;
   /* Disable pull-to-refresh */

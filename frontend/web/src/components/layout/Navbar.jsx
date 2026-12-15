@@ -6,7 +6,6 @@ import { Menu, X, User, LogOut, ChevronDown, Zap, ScanSearch, BookOpen, CloudSun
 import { cn } from "@agri-scan/shared";
 import { useAuth } from "../../hooks/useAuth";
 import { useT } from "@/context/I18nContext";
-import { LanguageSwitcher } from "@/components/common";
 import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 export function Navbar() {
@@ -24,7 +23,6 @@ export function Navbar() {
     const navItems = [
         { name: t("nav.home"), path: "/" },
         { name: t("nav.about"), path: "/about" },
-        { name: t("nav.community"), path: "/community" },
         { name: t("nav.myGarden"), path: "/my-garden" },
     ];
     const toolItems = [
@@ -71,14 +69,17 @@ export function Navbar() {
             document.removeEventListener("mousedown", handleClickOutside);
         };
     }, []);
-    useEffect(() => {
+    const handleLogout = () => {
         setIsOpen(false);
         setIsToolsOpen(false);
         setIsUserMenuOpen(false);
-    }, [pathname]);
-    const handleLogout = () => {
         logout();
         router.push("/");
+    };
+    const closeMenus = () => {
+        setIsOpen(false);
+        setIsToolsOpen(false);
+        setIsUserMenuOpen(false);
     };
     const isActive = (path) => path === "/" ? pathname === "/" : pathname.startsWith(path);
     return (<nav className={cn("fixed top-0 left-0 right-0 z-50 transition-all duration-300", isScrolled
@@ -87,7 +88,7 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center gap-6">
           {/* Logo Section */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <Link href="/" onClick={closeMenus} className="flex items-center gap-2.5 shrink-0">
             <Image
               src="/agri-scan-logo-mark.png"
               alt="Agri-Scan"
@@ -97,18 +98,15 @@ export function Navbar() {
               priority
             />
             <div>
-              <h1 className="text-base font-bold text-gray-900 leading-none tracking-tight">
-                {t("common.appName")}
+              <h1 className="brand-wordmark text-lg leading-none">
+                <span className="brand-agri">Agri</span><span className="brand-scan">Scan</span>
               </h1>
-              <span className="text-[10px] text-primary font-semibold tracking-widest uppercase">
-                {t("common.tagline")}
-              </span>
             </div>
           </Link>
 
           {/* Cụm Navigation Giữa */}
           <div className="hidden lg:flex items-center gap-1">
-            {navItems.map((item) => (<Link key={item.path} href={item.path} className={cn("relative flex items-center h-10 px-4 rounded-xl text-sm font-bold transition-all duration-200", isActive(item.path)
+            {navItems.map((item) => (<Link key={item.path} href={item.path} onClick={closeMenus} className={cn("relative flex items-center h-10 px-4 rounded-xl text-sm font-bold transition-all duration-200", isActive(item.path)
                 ? "text-primary bg-primary/10"
                 : "text-gray-600 hover:text-primary hover:bg-gray-50")}>
                 {item.name}
@@ -128,7 +126,7 @@ export function Navbar() {
               <AnimatePresence>
                 {isToolsOpen && (<motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute top-full left-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 z-50">
                     <div className="flex flex-col gap-1">
-                      {toolItems.map((item) => (<Link key={item.path} href={item.path} className={cn("flex items-center gap-3.5 p-3 rounded-xl transition-all", pathname === item.path
+                      {toolItems.map((item) => (<Link key={item.path} href={item.path} onClick={closeMenus} className={cn("flex items-center gap-3.5 p-3 rounded-xl transition-all", pathname === item.path
                     ? "bg-primary/5"
                     : "hover:bg-gray-50")}>
                           <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center shrink-0", pathname === item.path
@@ -155,9 +153,7 @@ export function Navbar() {
 
           {/* Cụm Actions Bên Phải - ĐÃ KHÔI PHỤC ĐẦY ĐỦ */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
-            <LanguageSwitcher />
-
-            <Link href="/scan" className={cn("flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all duration-200", isActive("/scan")
+            <Link href="/scan" onClick={closeMenus} className={cn("flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all duration-200", isActive("/scan")
             ? "bg-primary text-white shadow-md shadow-primary/30"
             : "bg-primary/10 text-primary hover:bg-primary hover:text-white hover:shadow-md hover:shadow-primary/30")}>
               <Zap size={15}/>
@@ -199,13 +195,13 @@ export function Navbar() {
                           {user.email}
                         </p>
                       </div>
-                      <Link href="/profile" className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                      <Link href="/profile" onClick={closeMenus} className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
                         <User size={16} className="text-gray-400"/> {t("nav.myProfile")}
                       </Link>
-                      <Link href="/shop/orders" className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                      <Link href="/shop/orders" onClick={closeMenus} className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
                         <Package size={16} className="text-gray-400"/> {t("nav.myOrders")}
                       </Link>
-                      <Link href="/feedback" className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                      <Link href="/feedback" onClick={closeMenus} className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
                         <MessageSquare size={20} className="text-gray-400"/>
                         {t("nav.feedback")}
                       </Link>
@@ -216,14 +212,13 @@ export function Navbar() {
                       </div>
                     </motion.div>)}
                 </AnimatePresence>
-              </div>) : (<Link href="/login" className="px-5 py-2 bg-primary text-white rounded-full text-sm font-bold hover:bg-primary-dark transition-all shadow-md shadow-primary/25">
+              </div>) : (<Link href="/login" onClick={closeMenus} className="px-5 py-2 bg-primary text-white rounded-full text-sm font-bold hover:bg-primary-dark transition-all shadow-md shadow-primary/25">
                 {t("nav.login")}
               </Link>)}
           </div>
 
           {/* Mobile Menu Button */}
           <div className="lg:hidden flex items-center gap-2">
-            <LanguageSwitcher />
             <button onClick={() => setIsOpen(!isOpen)} className="p-2 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors">
               {isOpen ? <X size={22}/> : <Menu size={22}/>}
             </button>
@@ -235,7 +230,7 @@ export function Navbar() {
       <AnimatePresence>
         {isOpen && (<motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="lg:hidden bg-white border-t border-gray-100 shadow-lg overflow-hidden">
             <div className="px-4 pt-3 pb-6 flex flex-col gap-1">
-              {navItems.map((item) => (<Link key={item.path} href={item.path} className={cn("px-4 py-3 rounded-xl text-sm font-bold transition-all", isActive(item.path)
+              {navItems.map((item) => (<Link key={item.path} href={item.path} onClick={closeMenus} className={cn("px-4 py-3 rounded-xl text-sm font-bold transition-all", isActive(item.path)
                     ? "text-primary bg-primary/10"
                     : "text-gray-700")}>
                   {item.name}
@@ -245,7 +240,7 @@ export function Navbar() {
                 <p className="px-4 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
                   {t("nav.tools")}
                 </p>
-                {toolItems.map((item) => (<Link key={item.path} href={item.path} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium", pathname === item.path
+                {toolItems.map((item) => (<Link key={item.path} href={item.path} onClick={closeMenus} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium", pathname === item.path
                     ? "text-primary bg-primary/5 font-bold"
                     : "text-gray-600")}>
                     <item.icon size={20}/>
@@ -269,13 +264,13 @@ export function Navbar() {
                         </p>
                       </div>
                     </div>
-                    <Link href="/profile" className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 rounded-xl hover:bg-gray-50">
+                    <Link href="/profile" onClick={closeMenus} className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 rounded-xl hover:bg-gray-50">
                       <User size={18}/> {t("nav.myProfile")}
                     </Link>
                     <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 rounded-xl hover:bg-red-50">
                       <LogOut size={18}/> {t("nav.logout")}
                     </button>
-                  </div>) : (<Link href="/login" className="block w-full px-4 py-3 bg-primary text-white rounded-xl font-bold text-center text-sm shadow-md">
+                  </div>) : (<Link href="/login" onClick={closeMenus} className="block w-full px-4 py-3 bg-primary text-white rounded-xl font-bold text-center text-sm shadow-md">
                     {t("nav.login")}
                   </Link>)}
               </div>

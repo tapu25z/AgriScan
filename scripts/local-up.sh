@@ -44,7 +44,7 @@ docker compose -f "$compose_file" exec -T ollama ollama pull "$model"
 
 echo
 echo "Agri-Scan AI đã khởi động:"
-echo "  Web:       http://localhost:3000"
+echo "  Web:       http://localhost:3001"
 echo "  API:       http://localhost:4000/api"
+echo "  PostgreSQL: localhost:5433"
 echo "  Ollama:    http://localhost:11434"
-echo "  Mail inbox http://localhost:8025 (mã OTP local)"

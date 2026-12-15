@@ -3,7 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.landing = void 0;
 /** Trang chủ: hero, thống kê, thẻ nổi, khối tính năng. */
 exports.landing = {
-    badge: "AI Innovation Contest 2026",
     heroLine1: "Bác Sĩ",
     heroLine2: "Cây Trồng",
     heroLine3: "Thông Minh",

@@ -5,6 +5,7 @@ import { HEALTHY_CONDITION, DEFAULT_PLANT_NAME } from "@agri-scan/shared";
 import { useT } from "@/context/I18nContext";
 import { useScan } from "../../hooks/useScan";
 import { useMyGarden } from "../../hooks/useMyGarden";
+import { useAuth } from "@/hooks/useAuth";
 import { UploadView } from "./upload/UploadView";
 import { AnalyzingView } from "./upload/AnalyzingView";
 import { ResultView } from "./result/ResultView";
@@ -63,6 +64,7 @@ const ANALYZING_MESSAGES = [
 ];
 export function MyGardenPage() {
     const t = useT();
+    const { user } = useAuth();
     const router = useRouter();
     const fileInputRef = useRef(null);
     const [step, setStep] = useState("OVERVIEW");
@@ -91,7 +93,6 @@ export function MyGardenPage() {
         if (step !== "ANALYZING")
             return;
         let index = 0;
-        setAnalyzingText(ANALYZING_MESSAGES[0]);
         const interval = window.setInterval(() => {
             index = (index + 1) % ANALYZING_MESSAGES.length;
             setAnalyzingText(ANALYZING_MESSAGES[index]);
@@ -169,6 +170,7 @@ export function MyGardenPage() {
         setStep("UPLOAD");
     };
     const handleRealUpload = async (file) => {
+        setAnalyzingText(ANALYZING_MESSAGES[0]);
         setStep("ANALYZING");
         try {
             const result = await scan(file);
@@ -243,7 +245,7 @@ export function MyGardenPage() {
             setStep("UPLOAD");
         }
     };
-    return (<div className="min-h-screen bg-[#f8f6f0] pt-16">
+    return (<div className={user ? "min-h-[calc(100vh-4rem)] bg-[#f8f6f0]" : "min-h-screen bg-[#f8f6f0] pt-16"}>
       {step === "OVERVIEW" && (<GardenOverview trackedPlants={trackedPlants} activeTab={activeTab} setActiveTab={setActiveTab} setStep={setStep} setSelectedPlant={setSelectedPlant} setIsViewingTracked={setIsViewingTracked} handleRemovePlant={handleRemovePlant} handleTrackPlant={handleTrackPlant} handleViewTrackedPlant={handleViewTrackedPlant} navigate={router.push} isLoading={isLoading}/>)}
 
       {step === "UPLOAD" && (<UploadView onBack={isUpdatingTracked ? () => setStep("TRACKING") : handleReset} handleRealUpload={handleRealUpload} fileInputRef={fileInputRef}/>)}

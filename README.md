@@ -13,7 +13,7 @@
 <img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="License MIT">
 </a>
 <img src="https://img.shields.io/badge/Open%20Source-Community-orange?style=for-the-badge" alt="Open Source">
-<img src="https://img.shields.io/badge/Stack-NestJS%20|%20React%20Native%20|%20MongoDB-blue?style=for-the-badge" alt="Tech Stack">
+<img src="https://img.shields.io/badge/Stack-Spring%20Boot%20|%20PostgreSQL%20|%20Next.js-blue?style=for-the-badge" alt="Tech Stack">
 </p>
 
 ## Quick Links
@@ -28,10 +28,10 @@ frontend/
   web/       Next.js web app
   mobile/    Expo mobile app
 backend/
-  api/       NestJS API used by the local Docker stack
-  spring/    Spring Boot migration, run separately
+  spring/    Spring Boot API used by the local Docker stack
+  api/       Legacy NestJS API (not started by the local stack)
 chatbot/     FastAPI vision, VLM, and RAG service
-packages/    Shared database and TypeScript packages
+packages/    Shared client schemas and utilities
 infra/       Docker Compose and deployment configuration
 scripts/     Local development helpers
 ```
@@ -299,11 +299,9 @@ The data has been split into 3 train/val/test sets: at [data_splited](https://dr
 The project adopts a **Monolithic** architecture to optimize development time and ease packaging, while keeping a clearly modular code structure for maintainability. The entire system uses **TypeScript** to ensure consistency.
 
 #### 4.1.1 Backend system
-* **Framework:** **NestJS (Node.js).** * *Reason:* A strict structure that makes it easy to split modules within a single monolithic block. Handles receiving image files from clients, calling third-party AI APIs, parsing results, and returning them.
-* **Database:** **MongoDB.**
-  * *Reason:* An extremely flexible NoSQL database for storing documents. Biological characteristics and disease symptoms are very diverse; MongoDB makes it easier to extend fields than SQL.
-* **Caching:** **Redis.**
-  * *Reason:* Speeds up responses and saves AI-API costs. Common disease-scan requests are cached to be returned instantly.
+* **Framework:** **Spring Boot (Java).**
+* **Database:** **PostgreSQL**, accessed through Spring Data JPA.
+* **AI service:** **FastAPI (Python)** for plant scans and chat.
 
 #### 4.1.2. Frontend system 
 * **Mobile App (iOS & Android):** **React Native (with Expo).**
@@ -312,8 +310,7 @@ The project adopts a **Monolithic** architecture to optimize development time an
   * *Reason:* Shares the React ecosystem with the mobile app, reusing logic/components. Builds the landing page and the admin data-management page.
 
 #### 4.1.3. Infrastructure & Deployment 
-* **Containerization:** **Docker & Docker Compose.**
-  * The entire backend, MongoDB, and Redis are containerized. Spin up the environment quickly with just `docker-compose up -d`.
+* **Containerization:** **Docker & Docker Compose.** The local stack uses PostgreSQL, the Spring Boot API, FastAPI, Ollama, and the Next.js web app.
 * **Cloud deployment (Hosting)** — used for the contest demo, since retired:
   * Backend & Database: Google Cloud Platform (GCP).
   * Web Frontend: Vercel or Firebase Hosting.
@@ -339,9 +336,8 @@ pnpm local:up                # builds and starts the full stack; downloads the O
 pnpm local:logs              # follow logs
 pnpm local:down              # stop containers; database/model volumes are kept
 
-# Web: http://localhost:3000
+# Web: http://localhost:3001
 # API: http://localhost:4000/api
-# Mailpit (local OTP inbox): http://localhost:8025
 ```
 
 The default local AI provider is Ollama with the `qwen2.5vl:3b` vision model;
@@ -360,94 +356,13 @@ Team workflow rules, Git workflow, and Conventional Commits standard: [`docs/CON
 
 ## VIII. DATABASE DESIGN
 
-The project uses **MongoDB**, applying NoSQL design principles: minimize complex joins, prioritize read speed. The system tightly manages user usage quotas (rate limiting for AI scan & prompts).
+The active backend stores application data in PostgreSQL through Spring Data JPA.
+The current schema covers users, plants, products, orders, and scan history;
+foreign keys use UUID identifiers, and order creation updates product stock
+inside a transaction. Hibernate manages local schema updates with `DDL_AUTO=update`.
 
-### 8.1. Collection: `users`
-Stores user information, authorization, and service-plan management.
-
-```typescript
-export declare class User {
-    email: string;
-    password: string;
-    fullName: string;
-    role: string;
-    plan: string;
-    planExpiresAt: Date | null;
-    dailyImageCount: number;
-    dailyPromptCount: number;
-    lastResetDate: Date;
-}
-```
-
-### 8.2. Collection: `plants`
-Matches the botanical classification data, storing detailed growth parameters.
-
-```typescript
-export declare class Plant {
-    commonName: string;
-    scientificName: string;
-    family: string;
-    description: string;
-    images: string[];
-    uses: string;
-    care: string;
-    category: string[];
-    growthRate: string;
-    light: string;
-    water: string;
-    height: string;
-    floweringTime: string;
-    suitableLocation: string;
-    soil: string;
-    status: string;
-    diseases: Disease[];
-}
-```
-
-### 8.3. Collection: `diseases`
-A detailed disease dictionary with causes and multi-method treatment plans.
-
-```typescript
-export declare class Disease {
-    name: string;
-    pathogen: string;
-    type: string;
-    symptoms: string[];
-    treatments: Treatment;
-    status: string;
-}
-```
-
-### 8.4. Collection: `scan_histories` & `chat_histories`
-Track the user's interactions with the AI system to monitor the plant's improvement.
-
-```typescript
-// History of disease recognition from images
-declare class AIPrediction {
-    diseaseId: Disease;
-    confidence: number;
-}
-
-export declare class ScanHistory {
-    userId: User;
-    imageUrl: string;
-    aiPredictions: AIPrediction[];
-    isAccurate: boolean | null;
-    scannedAt: Date;
-}
-
-// History of consultations with the AI assistant
-export interface IChatMessage {
-    role: 'user' | 'ai';
-    content: string;
-    timestamp: Date;
-}
-
-export declare class ChatHistory {
-    userId: Types.ObjectId | User;
-    title: string;
-    messages: IChatMessage[];
-}
-```
+The local setup creates a fresh PostgreSQL database. It does not import records
+from the former MongoDB instance. Some legacy NestJS features still need to be
+ported before that code and its old Mongoose package can be removed safely.
 
 ---

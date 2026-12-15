@@ -29,7 +29,7 @@ management:
 app:
   jwt:
     secret: ${JWT_SECRET:local-development-secret-change-before-deploy-32chars}
-  web-origin: ${WEB_ORIGIN:http://localhost:3000,http://127.0.0.1:3000}
+  web-origin: ${WEB_ORIGIN:http://localhost:3001,http://127.0.0.1:3001}
   ai-service-url: ${AI_SERVICE_URL:http://localhost:8000}
   public-base-url: ${PUBLIC_API_URL:http://localhost:4000}
   upload-dir: ${LOCAL_UPLOAD_DIR:./uploads}

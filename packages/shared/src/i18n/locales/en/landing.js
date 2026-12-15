@@ -3,7 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.landing = void 0;
 /** Home page: hero, stats, floating cards, features block. */
 exports.landing = {
-    badge: "AI Innovation Contest 2026",
     heroLine1: "Your Smart",
     heroLine2: "Plant",
     heroLine3: "Doctor",

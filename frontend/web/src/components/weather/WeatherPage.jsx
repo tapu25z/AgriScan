@@ -5,6 +5,7 @@ import { Sun, Wind, Droplets, ThermometerSun, Sprout, Calendar, Sunrise, Sunset,
 // Import API và Types từ shared package của bạn
 import { weatherApi } from "@agri-scan/shared";
 import { useT } from "@/context/I18nContext";
+import { useAuth } from "@/hooks/useAuth";
 // Danh sách cây trồng khớp với Database của bạn.
 // `id` là giá trị gửi lên API — giữ nguyên. `labelKey` mới là phần được dịch.
 const CROP_CATEGORIES = [
@@ -15,6 +16,7 @@ const CROP_CATEGORIES = [
 ];
 export function WeatherPage() {
     const t = useT();
+    const { user } = useAuth();
     const [activeWeather, setActiveWeather] = useState(null);
     const [loading, setLoading] = useState(true);
     const [currentDate, setCurrentDate] = useState("");
@@ -162,7 +164,7 @@ export function WeatherPage() {
           {t("weather.loading")}
         </p>
       </div>);
-    return (<div className="min-h-screen pt-28 pb-20 bg-[#F8FAFC] text-slate-900 overflow-x-hidden font-sans">
+    return (<div className={user ? "min-h-[calc(100vh-4rem)] pb-12 bg-[#F8FAFC] text-slate-900 overflow-x-hidden font-sans" : "min-h-screen pt-28 pb-20 bg-[#F8FAFC] text-slate-900 overflow-x-hidden font-sans"}>
       <motion.div variants={containerVariants} initial="hidden" animate="visible" className="max-w-6xl mx-auto px-5 lg:px-8 space-y-8">
         {/* SECTION: ĐỊA ĐIỂM & BỘ CHỌN CÂY (UX MỚI) */}
         <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -283,10 +285,10 @@ export function WeatherPage() {
                   {plantDoctor?.title || t("weather.healthyDefault")}
                 </h4>
                 <p className="text-slate-500 font-semibold text-lg leading-relaxed italic border-l-4 border-emerald-100 pl-4 mt-4">
-                  "
+                  &ldquo;
                   {plantDoctor?.message ||
             t("weather.healthyDefaultDesc")}
-                  "
+                  &rdquo;
                 </p>
               </motion.div>
             </AnimatePresence>
