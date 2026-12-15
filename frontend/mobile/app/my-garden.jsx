@@ -1,0 +1,569 @@
+import React, { useState } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, ActivityIndicator, StatusBar, Dimensions, Platform, Alert, Linking, } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRouter, useFocusEffect } from "expo-router";
+import * as SecureStore from "expo-secure-store";
+import * as ImagePicker from "expo-image-picker";
+import { ArrowLeft, Crown, Target, Thermometer, Sprout, CheckCircle, XCircle, AlertTriangle, ImagePlus, Camera as CameraIcon, } from "lucide-react-native";
+import { myGardenApi, HEALTHY_CONDITION } from "@agri-scan/shared";
+import { useT } from "../context/I18nContext";
+const { width } = Dimensions.get("window");
+const CARD_WIDTH = (width - 48) / 2;
+const ProgressBar = ({ progress }) => (<View style={styles.progressBarContainer}>
+    <View style={[styles.progressBarFill, { width: `${progress}%` }]}/>
+    <Text style={styles.progressText}>{progress}%</Text>
+  </View>);
+const PlantCard = ({ plant, onPress }) => {
+    const t = useT();
+    const getHealthStatus = (status, condition) => {
+        if (status === "COMPLETED")
+            return {
+                text: t("myGarden.statusCompleted"),
+                color: "#16a34a",
+                icon: <Crown size={14} color="#16a34a"/>,
+            };
+        if (status === "FAILED")
+            return {
+                text: t("myGarden.statusFailed"),
+                color: "#ef4444",
+                icon: <XCircle size={14} color="#ef4444"/>,
+            };
+        // So khớp trên GIÁ TRỊ dữ liệu, hiển thị bằng nhãn đã dịch
+        if (condition === HEALTHY_CONDITION)
+            return {
+                text: t("myGarden.healthy"),
+                color: "#16a34a",
+                icon: <CheckCircle size={14} color="#16a34a"/>,
+            };
+        // "Đang điều trị" là chuỗi backend sinh ra — dữ liệu, không dịch
+        if (condition && condition.includes("Đang điều trị"))
+            return {
+                text: t("myGarden.statusTreating"),
+                color: "#ef4444",
+                icon: <AlertTriangle size={14} color="#ef4444"/>,
+            };
+        return {
+            // `condition` là dữ liệu từ API nên hiện nguyên văn khi có
+            text: condition || t("myGarden.statusAwaitingUpdate"),
+            color: "#64748b",
+            icon: <AlertTriangle size={14} color="#64748b"/>,
+        };
+    };
+    const healthStatus = getHealthStatus(plant.status, plant.currentCondition);
+    const getGoalText = (goal) => {
+        switch (goal) {
+            case "HEAL_DISEASE":
+                return t("myGarden.goalHealShort");
+            case "GET_FRUIT":
+                return t("myGarden.goalFruitShort");
+            case "GET_FLOWER":
+                return t("myGarden.goalFlowerShort");
+            case "MAINTAIN":
+                return t("myGarden.goalMaintainShort");
+            default:
+                return t("myGarden.goalDefaultShort");
+        }
+    };
+    return (<TouchableOpacity style={styles.plantCard} onPress={onPress}>
+      <Image source={{
+            uri: plant.imageUrl || "https://placehold.co/150?text=Agri+Scan",
+        }} style={styles.plantImage}/>
+      <View style={styles.plantCardBody}>
+        <Text style={styles.customName} numberOfLines={1}>
+          {plant.customName}
+        </Text>
+        <Text style={styles.goalText} numberOfLines={1}>
+          <Target size={12} color="#64748b"/> {getGoalText(plant.userGoal)}
+        </Text>
+        <Text style={styles.progressLabel}>{t("myGarden.growProgress")}</Text>
+        <ProgressBar progress={plant.progressPercentage || 0}/>
+        <View style={styles.statusRow}>
+          {healthStatus.icon}
+          <Text style={[styles.statusText, { color: healthStatus.color }]} numberOfLines={1}>
+            {healthStatus.text}
+          </Text>
+        </View>
+      </View>
+    </TouchableOpacity>);
+};
+export default function MyGardenScreen() {
+    const t = useT();
+    const router = useRouter();
+    const insets = useSafeAreaInsets();
+    const [plants, setPlants] = useState([]);
+    const [userPlan, setUserPlan] = useState({});
+    const [loading, setLoading] = useState(true);
+    const [errorMsg, setErrorMsg] = useState("");
+    // Gọi lại API mỗi khi tab này được focus lại
+    useFocusEffect(React.useCallback(() => {
+        loadUserDataAndGarden();
+    }, []));
+    const loadUserDataAndGarden = async () => {
+        try {
+            setLoading(true);
+            setErrorMsg("");
+            let userStr = Platform.OS === "web"
+                ? localStorage.getItem("user")
+                : await SecureStore.getItemAsync("user");
+            const user = userStr ? JSON.parse(userStr) : null;
+            setUserPlan(user || {});
+            if (!user || user.plan === "FREE") {
+                setPlants([]);
+                setLoading(false);
+                return;
+            }
+            // 🔥 KẾT NỐI API THẬT
+            const res = await myGardenApi.getUserGarden();
+            setPlants(res || []);
+        }
+        catch (error) {
+            console.log("Lỗi load vườn:", error);
+            setErrorMsg(t("myGarden.loadGardenFailedShort"));
+        }
+        finally {
+            setLoading(false);
+        }
+    };
+    const getPlanLimits = (plan) => {
+        switch (plan) {
+            case "VIP":
+                return 20;
+            case "PREMIUM":
+                return 10;
+            default:
+                return 0;
+        }
+    };
+    const totalPlants = plants.length;
+    const planLimit = getPlanLimits(userPlan.plan);
+    const remainingSlots = Math.max(0, planLimit - totalPlants);
+    const handleOpenCamera = async () => {
+        if (Platform.OS === "web") {
+            alert(t("myGarden.cameraNotSupportedWebUpload"));
+            return;
+        }
+        try {
+            const currentPerm = await ImagePicker.getCameraPermissionsAsync();
+            if (currentPerm?.status !== "granted") {
+                const newPerm = await ImagePicker.requestCameraPermissionsAsync();
+                if (newPerm?.status !== "granted") {
+                    Alert.alert(t("myGarden.permissionTitle"), t("myGarden.permissionCameraScan"), [
+                        { text: t("common.close"), style: "cancel" },
+                        {
+                            text: t("scan.openSettings"),
+                            onPress: () => Linking.openSettings(),
+                        },
+                    ]);
+                    return;
+                }
+            }
+            const result = await ImagePicker.launchCameraAsync({
+                mediaTypes: ["images"],
+                quality: 0.8,
+            });
+            if (!result.canceled && result.assets && result.assets[0].uri) {
+                router.push({
+                    pathname: "/garden-setup",
+                    params: { imageUri: result.assets[0].uri },
+                });
+            }
+        }
+        catch (error) {
+            console.log("Lỗi mở camera:", error);
+        }
+    };
+    const handlePickImage = async () => {
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ["images"],
+                quality: 0.8,
+            });
+            if (!result.canceled && result.assets && result.assets[0].uri) {
+                router.push({
+                    pathname: "/garden-setup",
+                    params: { imageUri: result.assets[0].uri },
+                });
+            }
+        }
+        catch (error) {
+            console.log("Lỗi chọn ảnh:", error);
+        }
+    };
+    return (<View style={styles.container}>
+      <StatusBar barStyle="dark-content"/>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          <ArrowLeft size={24} color="#111827"/>
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>{t("myGarden.listTitle")}</Text>
+        <View style={styles.headerRight}>
+          <View style={styles.tempBox}>
+            <Thermometer size={16} color="#475569"/>
+            <Text style={styles.tempText}>--°C</Text>
+          </View>
+        </View>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.summaryContainer}>
+          <View style={styles.summaryCard}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.summaryLabel}>
+                {t("myGarden.currentPlantCount")}
+              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Text style={styles.summaryValue}>{totalPlants}</Text>
+                <Text style={styles.limitValue}>
+                  {t("myGarden.plantLimitSuffix", { limit: planLimit })}
+                </Text>
+              </View>
+              <Text style={[
+            styles.summaryTrend,
+            { color: remainingSlots > 0 ? "#16a34a" : "#ef4444" },
+        ]}>
+                {remainingSlots > 0
+            ? t("myGarden.slotsRemaining", { count: remainingSlots })
+            : t("myGarden.noSlotsLeft")}
+              </Text>
+            </View>
+            <TouchableOpacity style={styles.planBadge}>
+              <Crown size={18} color="#f59e0b"/>
+              <Text style={styles.planText}>
+                {t("myGarden.planNamed", {
+            name: userPlan.plan || t("myGarden.planBasic"),
+        })}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {userPlan.plan && userPlan.plan !== "FREE" && remainingSlots > 0 && (<View style={styles.scannerSection}>
+            <Text style={styles.sectionHeading}>
+              {t("myGarden.addSectionHeading")}
+            </Text>
+            <View style={styles.actionCard}>
+              <View style={styles.actionIconBox}>
+                <CameraIcon size={48} color="#16a34a"/>
+              </View>
+              <Text style={styles.actionTitle}>
+                {t("myGarden.addActionTitle")}
+              </Text>
+              <Text style={styles.actionDesc}>
+                {t("myGarden.addActionDesc")}
+              </Text>
+              <View style={styles.actionBtnRow}>
+                <TouchableOpacity style={styles.btnPrimary} onPress={handleOpenCamera}>
+                  <CameraIcon size={20} color="#fff"/>
+                  <Text style={styles.btnPrimaryText}>
+                    {t("myGarden.openCamera")}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.btnSecondary} onPress={handlePickImage}>
+                  <ImagePlus size={20} color="#16a34a"/>
+                  <Text style={styles.btnSecondaryText}>
+                    {t("myGarden.openLibrary")}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>)}
+
+        <Text style={styles.sectionHeading}>
+          {t("myGarden.growingSectionHeading")}
+        </Text>
+
+        {loading ? (<ActivityIndicator size="large" color="#16a34a" style={{ marginTop: 50 }}/>) : errorMsg ? (<View style={styles.errorBox}>
+            <AlertTriangle size={30} color="#dc2626"/>
+            <Text style={styles.errorText}>{errorMsg}</Text>
+          </View>) : !userPlan.plan || userPlan.plan === "FREE" ? (<View style={styles.freeBox}>
+            <Sprout size={50} color="#cbd5e1"/>
+            <Text style={styles.freeText}>{t("myGarden.gardenLocked")}</Text>
+            <Text style={styles.freeSubtitle}>
+              {t("myGarden.gardenLockedDesc")}
+            </Text>
+            <TouchableOpacity style={styles.upgradeBtn} onPress={() => router.push("/upgrade")}>
+              <Text style={styles.upgradeBtnText}>
+                {t("myGarden.upgradeNow")}
+              </Text>
+            </TouchableOpacity>
+          </View>) : plants.length === 0 ? (<View style={styles.emptyBox}>
+            <Sprout size={50} color="#cbd5e1"/>
+            <Text style={styles.emptyText}>
+              {t("myGarden.emptyListTitle")}
+            </Text>
+            <Text style={styles.emptySubtitle}>
+              {t("myGarden.emptyListDesc")}
+            </Text>
+          </View>) : (<View style={styles.plantListGrid}>
+            {plants.map((plant) => (<PlantCard key={plant._id} plant={plant} onPress={() => router.push({
+                    pathname: "/garden-detail",
+                    params: { plantId: plant._id },
+                })}/>))}
+          </View>)}
+      </ScrollView>
+    </View>);
+}
+// BẠN GIỮ NGUYÊN CÁC STYLES TỪ FILE CŨ NHÉ
+const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: "#f9fafb" },
+    header: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingHorizontal: 16,
+        paddingBottom: 16,
+        backgroundColor: "#fff",
+        borderBottomWidth: 1,
+        borderBottomColor: "#f1f5f9",
+    },
+    backBtn: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: "#f3f4f6",
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    headerTitle: { fontSize: 18, fontWeight: "bold", color: "#111827" },
+    headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
+    tempBox: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        backgroundColor: "#eff6ff",
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 16,
+    },
+    tempText: { fontSize: 13, color: "#1d4ed8", fontWeight: "600" },
+    scrollContent: { padding: 16, paddingBottom: 100 },
+    summaryContainer: { marginBottom: 20 },
+    summaryCard: {
+        flexDirection: "row",
+        backgroundColor: "#fff",
+        padding: 16,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: "#e2e8f0",
+        elevation: 2,
+        alignItems: "center",
+    },
+    summaryLabel: { fontSize: 12, color: "#64748b", marginBottom: 2 },
+    summaryValue: { fontSize: 32, fontWeight: "900", color: "#16a34a" },
+    limitValue: {
+        fontSize: 16,
+        color: "#94a3b8",
+        fontWeight: "600",
+        paddingBottom: 4,
+    },
+    summaryTrend: { fontSize: 12, fontWeight: "600" },
+    planBadge: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        backgroundColor: "#fef3c7",
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 20,
+    },
+    planText: { fontSize: 12, color: "#d97706", fontWeight: "bold" },
+    sectionHeading: {
+        fontSize: 18,
+        fontWeight: "bold",
+        color: "#0f172a",
+        marginBottom: 12,
+    },
+    scannerSection: { marginBottom: 24 },
+    actionCard: {
+        backgroundColor: "#fff",
+        padding: 24,
+        borderRadius: 20,
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: "#e2e8f0",
+        borderStyle: "dashed",
+    },
+    actionIconBox: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        backgroundColor: "#f0fdf4",
+        justifyContent: "center",
+        alignItems: "center",
+        marginBottom: 16,
+    },
+    actionTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        color: "#0f172a",
+        marginBottom: 8,
+    },
+    actionDesc: {
+        fontSize: 14,
+        color: "#64748b",
+        textAlign: "center",
+        marginBottom: 20,
+        lineHeight: 22,
+    },
+    actionBtnRow: { flexDirection: "row", gap: 12, width: "100%" },
+    btnPrimary: {
+        flex: 1,
+        flexDirection: "row",
+        backgroundColor: "#16a34a",
+        paddingVertical: 14,
+        borderRadius: 12,
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 8,
+    },
+    btnPrimaryText: { color: "#fff", fontSize: 15, fontWeight: "bold" },
+    btnSecondary: {
+        flex: 1,
+        flexDirection: "row",
+        backgroundColor: "#f8fafc",
+        paddingVertical: 14,
+        borderRadius: 12,
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 8,
+        borderWidth: 1,
+        borderColor: "#e2e8f0",
+    },
+    btnSecondaryText: { color: "#16a34a", fontSize: 15, fontWeight: "bold" },
+    plantListGrid: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+    },
+    plantCard: {
+        width: CARD_WIDTH,
+        backgroundColor: "#fff",
+        borderRadius: 16,
+        marginBottom: 16,
+        borderWidth: 1,
+        borderColor: "#f1f5f9",
+        elevation: 1,
+    },
+    plantImage: {
+        width: "100%",
+        height: 130,
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
+        backgroundColor: "#f1f5f9",
+    },
+    plantCardBody: { padding: 12 },
+    customName: {
+        fontSize: 15,
+        fontWeight: "bold",
+        color: "#1e293b",
+        marginBottom: 4,
+    },
+    goalText: {
+        fontSize: 11,
+        color: "#64748b",
+        marginBottom: 8,
+        fontStyle: "italic",
+    },
+    progressLabel: { fontSize: 10, color: "#94a3b8", fontWeight: "600" },
+    progressBarContainer: {
+        position: "relative",
+        height: 16,
+        backgroundColor: "#f1f5f9",
+        borderRadius: 8,
+        marginVertical: 4,
+    },
+    progressBarFill: { height: 16, backgroundColor: "#16a34a", borderRadius: 8 },
+    progressText: {
+        position: "absolute",
+        width: "100%",
+        textAlign: "center",
+        fontSize: 10,
+        fontWeight: "bold",
+        color: "#1a1a1a",
+        paddingBottom: 1,
+    },
+    statusRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        marginTop: 8,
+        borderTopWidth: 1,
+        borderTopColor: "#f1f5f9",
+        paddingTop: 8,
+    },
+    statusText: { fontSize: 11, fontWeight: "600" },
+    emptyBox: {
+        flex: 1,
+        backgroundColor: "#fff",
+        padding: 40,
+        borderRadius: 20,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 1,
+        borderColor: "#e2e8f0",
+        borderStyle: "dashed",
+    },
+    emptyText: {
+        marginTop: 16,
+        fontSize: 15,
+        color: "#64748b",
+        fontWeight: "600",
+        textAlign: "center",
+    },
+    emptySubtitle: {
+        fontSize: 13,
+        color: "#94a3b8",
+        textAlign: "center",
+        marginTop: 4,
+    },
+    freeBox: {
+        flex: 1,
+        backgroundColor: "#fff",
+        padding: 40,
+        borderRadius: 20,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 1,
+        borderColor: "#e2e8f0",
+        borderStyle: "dashed",
+        marginTop: 10,
+    },
+    freeText: {
+        marginTop: 16,
+        fontSize: 18,
+        color: "#64748b",
+        fontWeight: "900",
+        textAlign: "center",
+    },
+    freeSubtitle: {
+        fontSize: 13,
+        color: "#dc2626",
+        textAlign: "center",
+        marginTop: 4,
+        paddingBottom: 20,
+    },
+    upgradeBtn: {
+        backgroundColor: "#ef4444",
+        paddingHorizontal: 24,
+        paddingVertical: 12,
+        borderRadius: 20,
+    },
+    upgradeBtnText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+    errorBox: {
+        backgroundColor: "#fef2f2",
+        padding: 24,
+        borderRadius: 20,
+        alignItems: "center",
+        borderStyle: "dashed",
+        borderWidth: 1,
+        borderColor: "#fecaca",
+        marginTop: 10,
+    },
+    errorText: {
+        marginTop: 12,
+        fontSize: 14,
+        color: "#dc2626",
+        fontWeight: "bold",
+        textAlign: "center",
+    },
+});

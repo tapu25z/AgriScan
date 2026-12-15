@@ -2,11 +2,10 @@
   "name": "@agri-scan/database",
   "version": "1.0.0",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "seed": "ts-node -r tsconfig-paths/register src/seeds/main.seed.ts"
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js",
+    "seed": "node src/seeds/main.seed.js"
   },
   "dependencies": {
     "@nestjs/common": "^10.0.0",

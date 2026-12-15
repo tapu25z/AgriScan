@@ -1,0 +1,123 @@
+"use strict";
+/**
+ * Format Utilities - Dùng chung cho Web và Mobile
+ */
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.formatFileSize = exports.truncateText = exports.formatRelativeTime = exports.formatDateTimeVN = exports.formatDateVN = exports.formatDateShortTimeVN = exports.formatNumberVN = exports.formatCurrencyVN = exports.formatConfidence = void 0;
+/**
+ * Format confidence percentage
+ * VD: 0.95 -> "95%"
+ */
+const formatConfidence = (confidence) => {
+    return `${Math.round(confidence * 100)}%`;
+};
+exports.formatConfidence = formatConfidence;
+/**
+ * Format số tiền sang VND
+ * VD: 150000 -> "150.000 ₫"
+ */
+const formatCurrencyVN = (amount) => {
+    return new Intl.NumberFormat('vi-VN', {
+        style: 'currency',
+        currency: 'VND',
+    }).format(amount || 0);
+};
+exports.formatCurrencyVN = formatCurrencyVN;
+/**
+ * Format số nguyên theo locale VN (dấu chấm phân cách nghìn)
+ * VD: 1234567 -> "1.234.567"
+ */
+const formatNumberVN = (num) => {
+    return new Intl.NumberFormat('vi-VN').format(num || 0);
+};
+exports.formatNumberVN = formatNumberVN;
+/**
+ * Format ngày ngắn + giờ (dùng cho bảng/chart admin)
+ * VD: "26 thg 7, 2026, 18:30"
+ */
+const formatDateShortTimeVN = (date) => {
+    return new Date(date).toLocaleDateString('vi-VN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+};
+exports.formatDateShortTimeVN = formatDateShortTimeVN;
+/**
+ * Format date to Vietnamese locale
+ */
+const formatDateVN = (date) => {
+    const d = new Date(date);
+    return d.toLocaleDateString('vi-VN', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    });
+};
+exports.formatDateVN = formatDateVN;
+/**
+ * Format date time to Vietnamese locale
+ */
+const formatDateTimeVN = (date) => {
+    const d = new Date(date);
+    return d.toLocaleString('vi-VN', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+};
+exports.formatDateTimeVN = formatDateTimeVN;
+/**
+ * Format relative time (VD: "2 giờ trước", "3 ngày trước")
+ */
+const formatRelativeTime = (date) => {
+    const now = new Date();
+    const d = new Date(date);
+    const diffInSeconds = Math.floor((now.getTime() - d.getTime()) / 1000);
+    if (diffInSeconds < 60) {
+        return 'Vừa xong';
+    }
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+    if (diffInMinutes < 60) {
+        return `${diffInMinutes} phút trước`;
+    }
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    if (diffInHours < 24) {
+        return `${diffInHours} giờ trước`;
+    }
+    const diffInDays = Math.floor(diffInHours / 24);
+    if (diffInDays < 30) {
+        return `${diffInDays} ngày trước`;
+    }
+    const diffInMonths = Math.floor(diffInDays / 30);
+    if (diffInMonths < 12) {
+        return `${diffInMonths} tháng trước`;
+    }
+    return (0, exports.formatDateVN)(date);
+};
+exports.formatRelativeTime = formatRelativeTime;
+/**
+ * Truncate text with ellipsis
+ */
+const truncateText = (text, maxLength) => {
+    if (text.length <= maxLength)
+        return text;
+    return text.slice(0, maxLength - 3) + '...';
+};
+exports.truncateText = truncateText;
+/**
+ * Format file size
+ */
+const formatFileSize = (bytes) => {
+    if (bytes === 0)
+        return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+exports.formatFileSize = formatFileSize;
