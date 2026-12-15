@@ -267,4 +267,6 @@ exports.myGarden = {
     taskWaterInline: "Water:",
     taskFertilizerInline: "Fertiliser:",
     taskCareInline: "Care:",
+    signInTitle: "Sign in to view your garden",
+    signInDescription: "Your personal garden saves plants you are following in your account.",
 };

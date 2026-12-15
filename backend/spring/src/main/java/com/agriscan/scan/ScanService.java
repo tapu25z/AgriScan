@@ -26,15 +26,23 @@ public class ScanService {
     private final ScanHistoryRepository histories;
     private final UserRepository users;
     private final RestClient aiClient;
+    private final SupabaseStorageService imageStorage;
     private final Path uploadRoot;
     private final String publicBaseUrl;
 
     public ScanService(ScanHistoryRepository histories, UserRepository users, RestClient.Builder builder,
+                       SupabaseStorageService imageStorage,
                        @Value("${app.ai-service-url}") String aiUrl,
+                       @Value("${app.ai-service-api-key:}") String aiServiceApiKey,
                        @Value("${app.upload-dir}") String uploadDir,
                        @Value("${app.public-base-url}") String publicBaseUrl) {
         this.histories = histories; this.users = users;
-        this.aiClient = builder.baseUrl(aiUrl).build();
+        this.imageStorage = imageStorage;
+        RestClient.Builder aiBuilder = builder.clone().baseUrl(aiUrl);
+        if (aiServiceApiKey != null && !aiServiceApiKey.isBlank()) {
+            aiBuilder.defaultHeader("X-AI-Service-Key", aiServiceApiKey.trim());
+        }
+        this.aiClient = aiBuilder.build();
         this.uploadRoot = Path.of(uploadDir).toAbsolutePath().normalize();
         this.publicBaseUrl = publicBaseUrl.replaceAll("/$", "");
     }
@@ -45,11 +53,22 @@ public class ScanService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ảnh phải có dung lượng nhỏ hơn 10 MB");
         }
         String original = image.getOriginalFilename() == null ? "image.jpg" : image.getOriginalFilename();
-        String filename = UUID.randomUUID() + (original.toLowerCase().endsWith(".png") ? ".png" : ".jpg");
-        Path directory = uploadRoot.resolve("scans");
+        String lowerOriginal = original.toLowerCase();
+        String extension = lowerOriginal.endsWith(".png") ? ".png"
+                : lowerOriginal.endsWith(".webp") ? ".webp" : ".jpg";
+        String filename = UUID.randomUUID() + extension;
         try {
-            Files.createDirectories(directory);
-            Files.copy(image.getInputStream(), directory.resolve(filename));
+            String imageUrl;
+            if (imageStorage.isEnabled()) {
+                imageUrl = imageStorage.upload(filename, image.getBytes(),
+                        MediaType.parseMediaType(image.getContentType() == null
+                                ? MediaType.APPLICATION_OCTET_STREAM_VALUE : image.getContentType()));
+            } else {
+                Path directory = uploadRoot.resolve("scans");
+                Files.createDirectories(directory);
+                Files.copy(image.getInputStream(), directory.resolve(filename));
+                imageUrl = publicBaseUrl + "/uploads/scans/" + filename;
+            }
             MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
             body.add("file", new ByteArrayResource(image.getBytes()) {
                 @Override public String getFilename() { return filename; }
@@ -63,7 +82,6 @@ public class ScanService {
             }
             User user = users.findById(userId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Người dùng không tồn tại"));
-            String imageUrl = publicBaseUrl + "/uploads/scans/" + filename;
             ScanHistory history = histories.save(new ScanHistory(user, imageUrl,
                     String.valueOf(result.get("yolo_label")), ((Number) result.getOrDefault("confidence", 0)).doubleValue()));
             return Map.of("scanHistoryId", history.getId().toString(), "imageUrl", imageUrl,
@@ -71,7 +89,8 @@ public class ScanService {
         } catch (ResponseStatusException exception) {
             throw exception;
         } catch (IOException | org.springframework.web.client.RestClientException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Không thể kết nối AI service", exception);
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                    "Không thể lưu ảnh hoặc kết nối AI service", exception);
         }
     }
 

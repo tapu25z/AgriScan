@@ -15,6 +15,8 @@ hoặc tắt hẳn định tuyến bằng ANTHROPIC_ROUTER_ENABLED=false (khi đ
 ANTHROPIC_MODEL / mặc định Opus cho mọi request).
 """
 
+from __future__ import annotations
+
 import os
 import re
 from enum import Enum
@@ -101,7 +103,12 @@ def pick_model(prompt: str = "", *, force_tier: Tier | None = None) -> tuple[str
 
     Trả về (model_name, tier) — tier để log/giám sát chi phí.
     """
-    if os.environ.get("LLM_PROVIDER", "ollama").strip().lower() == "ollama":
+    provider = os.environ.get("LLM_PROVIDER", "gemini").strip().lower()
+    if provider == "gemini":
+        tier = force_tier if force_tier is not None else classify(prompt)
+        return os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"), tier
+
+    if provider == "ollama":
         tier = force_tier if force_tier is not None else classify(prompt)
         return os.environ.get("OLLAMA_MODEL", "qwen2.5vl:3b"), tier
 

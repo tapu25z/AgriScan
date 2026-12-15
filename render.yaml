@@ -1,0 +1,76 @@
+envVarGroups:
+  - name: agri-scan-internal
+    envVars:
+      - key: AI_SERVICE_API_KEY
+        generateValue: true
+
+services:
+  - type: web
+    name: agri-scan-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./chatbot/Dockerfile
+    dockerContext: ./chatbot
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: AI_VISION_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_VISION_MODEL
+        value: gemini-3.5-flash-lite
+      - key: RAG_ENABLED
+        value: "false"
+      - fromGroup: agri-scan-internal
+      - key: REQUIRE_AI_SERVICE_API_KEY
+        value: "true"
+
+  - type: web
+    name: agri-scan-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/spring/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DDL_AUTO
+        value: update
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEB_ORIGIN
+        sync: false
+      - key: AI_SERVICE_URL
+        fromService:
+          name: agri-scan-ai
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - fromGroup: agri-scan-internal
+      - key: PUBLIC_API_URL
+        fromService:
+          name: agri-scan-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: plant-images
+      - key: LOCAL_UPLOAD_DIR
+        value: /tmp/agri-scan-uploads

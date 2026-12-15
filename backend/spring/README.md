@@ -4,7 +4,7 @@ The active backend uses PostgreSQL. The legacy NestJS/MongoDB API is not part of
 
 ## Run locally without Docker
 
-Install Java 21+, Maven, PostgreSQL 18+, Python 3.11+, and Ollama on the host. Create the local database, then start PostgreSQL and Ollama using their native service commands. For AI image and chat routes, run `ollama pull qwen2.5vl:3b`, create a Python virtual environment in `chatbot`, install `requirements.txt`, then run `python -m uvicorn ai.main:app --reload --port 8000` from that directory.
+Install Java 21+, Maven, PostgreSQL 18+, and Python 3.11+. Create a Google AI Studio API key and add it as `GEMINI_API_KEY` in `chatbot/.env`. For AI image and chat routes, create a Python virtual environment in `chatbot`, install `requirements.txt`, then run `python -m uvicorn ai.main:app --reload --port 8000` from that directory.
 
 ```sh
 createdb agriscan

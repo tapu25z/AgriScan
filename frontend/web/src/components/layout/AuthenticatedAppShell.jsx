@@ -5,11 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ChevronRight,
-  Heart,
   History,
   House,
-  Leaf,
   LogOut,
   Menu,
   MessageCircle,
@@ -17,16 +14,15 @@ import {
   Sprout,
   X,
 } from "lucide-react";
-import { FREE_SCAN_LIMIT_PER_DAY, cn } from "@agri-scan/shared";
+import { cn } from "@agri-scan/shared";
 import { useAuth } from "@/hooks/useAuth";
 import { useT } from "@/context/I18nContext";
 
 const navigation = [
   { key: "home", href: "/", icon: House },
-  { key: "diagnosis", href: "/scan", icon: ScanSearch },
+  { key: "diagnosis", href: "/diagnosis", icon: ScanSearch },
   { key: "myGarden", href: "/my-garden", icon: Sprout },
-  { key: "care", href: "/weather", icon: Heart },
-  { key: "buddy", href: "/scan?assistant=1", icon: MessageCircle },
+  { key: "buddy", href: "/scan", icon: MessageCircle },
   { key: "history", href: "/history", icon: History },
 ];
 
@@ -40,11 +36,6 @@ export function AuthenticatedAppShell({ children }) {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const scansUsed = Math.max(0, Number(user?.dailyImageCount) || 0);
-  const scansRemaining = user?.plan === "FREE"
-    ? Math.max(0, FREE_SCAN_LIMIT_PER_DAY - scansUsed)
-    : null;
-
   const closeMobileNav = () => setMobileNavOpen(false);
   const handleLogout = async () => {
     closeMobileNav();
@@ -114,27 +105,14 @@ export function AuthenticatedAppShell({ children }) {
       </aside>
 
       <div className="min-h-screen lg:pl-[264px]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#e7e8df] bg-[#fcfbf6]/90 px-4 backdrop-blur-xl sm:px-7 lg:px-10">
-          <button onClick={() => setMobileNavOpen(true)} className="rounded-xl p-2 text-[#526158] hover:bg-[#eef2eb] lg:hidden" aria-label={t("home.openNavigation")}>
-            <Menu size={22} />
-          </button>
-          <div className="hidden items-center gap-2 text-sm font-medium text-[#718078] sm:flex">
-            <Leaf size={17} className="text-[#0b8a58]" />
-            {t("home.appGreeting")}
-          </div>
-          <div className="ml-auto flex items-center gap-2.5 sm:gap-4">
-            <div className="hidden rounded-full border border-[#b8e1ca] bg-[#eff9f2] px-4 py-2 text-sm font-bold text-[#087544] sm:block">
-              {scansRemaining === null ? t("home.unlimitedScans") : t("home.scansRemaining", { count: scansRemaining })}
-            </div>
-            <Link href="/scan" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#078653] px-4 text-sm font-bold text-white shadow-lg shadow-emerald-900/10 transition hover:bg-[#067247] sm:px-6 sm:text-base">
-              <span className="text-lg leading-none">+</span>
-              <span className="hidden sm:inline">{t("home.newDiagnosis")}</span>
-              <span className="sm:hidden">{t("home.diagnose")}</span>
-              <ChevronRight size={17} className="hidden sm:block" />
-            </Link>
-          </div>
-        </header>
-        <main id="app-main" className="min-h-[calc(100vh-4rem)]">{children}</main>
+        <button
+          onClick={() => setMobileNavOpen(true)}
+          className="fixed left-3 top-3 z-30 rounded-xl bg-white/90 p-2 text-[#526158] shadow-sm ring-1 ring-[#e7e8df] hover:bg-[#eef2eb] lg:hidden"
+          aria-label={t("home.openNavigation")}
+        >
+          <Menu size={22} />
+        </button>
+        <main id="app-main" className="min-h-screen">{children}</main>
       </div>
     </div>
   );

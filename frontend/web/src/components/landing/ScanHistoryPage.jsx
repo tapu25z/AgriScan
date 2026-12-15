@@ -28,7 +28,7 @@ export function ScanHistoryPage() {
           <h1 className="mt-2 font-serif text-3xl font-semibold text-[#20352b] sm:text-4xl">{t("home.historyTitle")}</h1>
           <p className="mt-2 text-[#728078]">{t("home.historySubtitle")}</p>
         </div>
-        <Link href="/scan" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#078653] px-5 font-bold text-white hover:bg-[#067247]">
+        <Link href="/diagnosis" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#078653] px-5 font-bold text-white hover:bg-[#067247]">
           + {t("home.newDiagnosis")} <ArrowRight size={17} />
         </Link>
       </div>
@@ -67,7 +67,7 @@ export function ScanHistoryPage() {
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#e6f3e9] text-[#087544]"><ScanSearch size={28} /></div>
             <h2 className="mt-5 font-serif text-2xl font-semibold text-[#263b30]">{t("home.historyEmptyTitle")}</h2>
             <p className="mt-2 max-w-md text-sm leading-6 text-[#78857d]">{t("home.historyEmptyBody")}</p>
-            <Link href="/scan" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#078653] px-5 py-3 font-bold text-white hover:bg-[#067247]">
+            <Link href="/diagnosis" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#078653] px-5 py-3 font-bold text-white hover:bg-[#067247]">
               {t("home.startDiagnosis")} <ArrowRight size={17} />
             </Link>
           </div>

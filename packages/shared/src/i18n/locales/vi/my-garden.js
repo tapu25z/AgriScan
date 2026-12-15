@@ -273,4 +273,6 @@ exports.myGarden = {
     taskWaterInline: "Nước:",
     taskFertilizerInline: "Phân bón:",
     taskCareInline: "Chăm sóc:",
+    signInTitle: "Đăng nhập để xem khu vườn",
+    signInDescription: "Khu vườn cá nhân lưu những cây bạn đang theo dõi trong tài khoản của mình.",
 };

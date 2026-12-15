@@ -2,6 +2,7 @@ package com.agriscan.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
+import java.net.http.HttpClient;
 import java.util.List;
 import java.util.Collection;
 import javax.crypto.SecretKey;
@@ -35,13 +36,18 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.client.RestClient;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
     @Bean
     RestClient.Builder restClientBuilder() {
-        return RestClient.builder();
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .build();
+        return RestClient.builder()
+                .requestFactory(new JdkClientHttpRequestFactory(httpClient));
     }
 
     @Bean
@@ -108,7 +114,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/uploads/**", "/actuator/health", "/api/auth/register",
                                 "/api/auth/login", "/api/auth/refresh", "/api/auth/forgot-password",
-                                "/api/auth/verify-otp", "/api/auth/reset-password").permitAll()
+                                "/api/auth/verify-otp", "/api/auth/reset-password",
+                                "/api/scan/guest-chat").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/plants", "/api/plants/**", "/api/products", "/api/products/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));

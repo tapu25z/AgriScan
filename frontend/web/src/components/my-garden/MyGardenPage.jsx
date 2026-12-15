@@ -1,6 +1,7 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Sprout } from "lucide-react";
 import { HEALTHY_CONDITION, DEFAULT_PLANT_NAME } from "@agri-scan/shared";
 import { useT } from "@/context/I18nContext";
 import { useScan } from "../../hooks/useScan";
@@ -47,14 +48,6 @@ function getDefaultGoalFromDisease(diseaseName) {
     }
     return "HEAL_DISEASE";
 }
-function useToast() {
-    const showToast = (message, type = "success") => {
-        if (typeof window !== "undefined") {
-            console[type === "error" ? "error" : "log"](`[toast:${type}] ${message}`);
-        }
-    };
-    return { showToast };
-}
 // KEY i18n — AnalyzingView tự gọi t() khi hiển thị
 const ANALYZING_MESSAGES = [
     "myGarden.analyzingStep1",
@@ -70,25 +63,25 @@ export function MyGardenPage() {
     const [step, setStep] = useState("OVERVIEW");
     const [activeTab, setActiveTab] = useState("TRACKING");
     const [selectedPlant, setSelectedPlant] = useState(null);
+    const [toast, setToast] = useState(null);
     const [scanResult, setScanResult] = useState(null);
     const [isViewingTracked, setIsViewingTracked] = useState(false);
     const [isUpdatingTracked, setIsUpdatingTracked] = useState(false);
     const [analyzingText, setAnalyzingText] = useState(ANALYZING_MESSAGES[0]);
-    const { showToast } = useToast();
+    const showToast = useCallback((message, type = "success") => {
+        if (message) setToast({ message, type });
+    }, []);
     const { scan, error: scanError } = useScan();
-    const { garden, isLoading, isAdding, error: gardenError, fetchGarden, addPlant, removePlant, checkIn, } = useMyGarden();
+    const { garden, isLoading, isAdding, fetchGarden, addPlant, removePlant, checkIn, } = useMyGarden();
     useEffect(() => {
-        fetchGarden();
-    }, [fetchGarden]);
+        if (user)
+            fetchGarden();
+    }, [fetchGarden, user]);
     useEffect(() => {
-        // scanError/gardenError giữ key i18n hoặc câu lỗi backend — t() xử lý cả hai
-        if (scanError)
-            showToast(t(scanError), "error");
-    }, [scanError]);
-    useEffect(() => {
-        if (gardenError)
-            showToast(t(gardenError), "error");
-    }, [gardenError]);
+        if (!toast) return;
+        const timeout = window.setTimeout(() => setToast(null), 4000);
+        return () => window.clearTimeout(timeout);
+    }, [toast]);
     useEffect(() => {
         if (step !== "ANALYZING")
             return;
@@ -245,7 +238,17 @@ export function MyGardenPage() {
             setStep("UPLOAD");
         }
     };
-    return (<div className={user ? "min-h-[calc(100vh-4rem)] bg-[#f8f6f0]" : "min-h-screen bg-[#f8f6f0] pt-16"}>
+    if (!user) {
+        return (<div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center px-5 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700"><Sprout size={30}/></div>
+        <h1 className="mt-5 font-serif text-3xl font-semibold text-[#20352b]">{t("myGarden.signInTitle")}</h1>
+        <p className="mt-3 leading-7 text-[#718078]">{t("myGarden.signInDescription")}</p>
+        <button onClick={() => router.push("/login?redirect=%2Fmy-garden")} className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#078653] px-6 py-3 font-bold text-white transition hover:bg-[#067247]">{t("nav.login")}</button>
+      </div>);
+    }
+    return (<div className={user ? "relative min-h-[calc(100vh-4rem)] bg-[#f8f6f0]" : "relative min-h-screen bg-[#f8f6f0] pt-16"}>
+      {toast && <div role={toast.type === "error" ? "alert" : "status"} aria-live="polite" className={`fixed bottom-5 right-5 z-[100] max-w-sm rounded-2xl px-5 py-4 text-sm font-semibold shadow-xl ${toast.type === "error" ? "bg-red-700 text-white" : "bg-emerald-800 text-white"}`}>{toast.message}</div>}
+      {scanError && step === "UPLOAD" && <div role="alert" className="mx-auto mt-4 max-w-xl rounded-2xl bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">{t(scanError)}</div>}
       {step === "OVERVIEW" && (<GardenOverview trackedPlants={trackedPlants} activeTab={activeTab} setActiveTab={setActiveTab} setStep={setStep} setSelectedPlant={setSelectedPlant} setIsViewingTracked={setIsViewingTracked} handleRemovePlant={handleRemovePlant} handleTrackPlant={handleTrackPlant} handleViewTrackedPlant={handleViewTrackedPlant} navigate={router.push} isLoading={isLoading}/>)}
 
       {step === "UPLOAD" && (<UploadView onBack={isUpdatingTracked ? () => setStep("TRACKING") : handleReset} handleRealUpload={handleRealUpload} fileInputRef={fileInputRef}/>)}

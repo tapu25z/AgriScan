@@ -5,9 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
-  Check,
   ChevronRight,
-  CircleHelp,
   Leaf,
   LoaderCircle,
   ScanSearch,
@@ -106,7 +104,7 @@ export function AuthenticatedDashboard() {
           <p className="mt-4 max-w-2xl text-base leading-7 text-emerald-50/80 sm:text-lg sm:leading-8">
             {t("home.dashboardHeroBody")}
           </p>
-          <Link href="/scan" className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#fbfaf6] px-6 py-3 font-bold text-[#07563a] shadow-lg transition hover:-translate-y-0.5 hover:bg-white">
+          <Link href="/diagnosis" className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#fbfaf6] px-6 py-3 font-bold text-[#07563a] shadow-lg transition hover:-translate-y-0.5 hover:bg-white">
             {t("home.dashboardHeroCta")} <ArrowRight size={18} />
           </Link>
         </div>
@@ -131,7 +129,7 @@ export function AuthenticatedDashboard() {
         </div>
       </section>
 
-      <div className="mt-9 grid gap-5 xl:grid-cols-[1.45fr_1fr]">
+      <div className="mt-9">
         <section className="rounded-[26px] border border-[#e9eae3] bg-white/90 p-5 shadow-sm sm:p-7" aria-labelledby="recent-diagnoses-title">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 id="recent-diagnoses-title" className="font-serif text-2xl font-semibold text-[#263b30]">{t("home.recentDiagnoses")}</h2>
@@ -166,30 +164,11 @@ export function AuthenticatedDashboard() {
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e6f3e9] text-[#087544]"><ScanSearch size={25} /></div>
               <h3 className="mt-4 font-bold text-[#263b30]">{t("home.historyEmptyTitle")}</h3>
               <p className="mt-2 max-w-sm text-sm leading-6 text-[#78857d]">{t("home.historyEmptyBody")}</p>
-              <Link href="/scan" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#078653] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#067247]">
+              <Link href="/diagnosis" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#078653] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#067247]">
                 {t("home.startDiagnosis")} <ArrowRight size={16} />
               </Link>
             </div>
           )}
-        </section>
-
-        <section className="rounded-[26px] border border-[#e9eae3] bg-white/90 p-5 shadow-sm sm:p-7" aria-labelledby="today-care-title">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eaf4ed] text-[#087544]"><Check size={21} /></div>
-            <h2 id="today-care-title" className="font-serif text-2xl font-semibold text-[#263b30]">{t("home.todayCare")}</h2>
-          </div>
-          <div className="mt-6 rounded-2xl bg-[#f8f9f5] p-5 sm:p-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#728078] shadow-sm"><CircleHelp size={22} /></div>
-            <h3 className="mt-4 font-bold text-[#263b30]">{t("home.noCareTasksTitle")}</h3>
-            <p className="mt-2 text-sm leading-6 text-[#78857d]">{t("home.noCareTasksBody")}</p>
-            <Link href="/my-garden" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#087544] hover:text-[#065c36]">
-              {t("home.viewMyPlants")} <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="mt-4 rounded-2xl border border-dashed border-[#dce3db] p-4 text-sm leading-6 text-[#78857d]">
-            <div className="flex items-center gap-2 font-semibold text-[#526158]"><Sprout size={17} className="text-[#087544]" /> {t("home.gardenTipTitle")}</div>
-            <p className="mt-1 pl-6">{t("home.gardenTipBody")}</p>
-          </div>
         </section>
       </div>
     </div>

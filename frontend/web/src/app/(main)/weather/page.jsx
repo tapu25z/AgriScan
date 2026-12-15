@@ -1,6 +1,5 @@
-import { WeatherPage } from "@/components/weather/WeatherPage";
+import { redirect } from "next/navigation";
+
 export default function WeatherRoute() {
-    return (<>
-      <WeatherPage />
-    </>);
+    redirect("/");
 }

@@ -42,7 +42,7 @@ scripts/           Local development helpers
 | @agri-scan/shared | — | zod schemas, utils (used by web/mobile) |
 
 ## Infrastructure (dev)
-`infra/docker-compose/docker-compose.yml`: `postgres`, `ollama`, `ai-service`, Spring `backend`, and `web` on `agri-net`; volumes `asa-postgres-data`, `ollama_data`, and `asa-upload-data`.
+`infra/docker-compose/docker-compose.yml`: `postgres`, `ai-service`, Spring `backend`, and `web` on `agri-net`; volumes `asa-postgres-data` and `asa-upload-data`. The AI service uses Gemini API; its key is supplied only through `chatbot/.env`.
 
 The legacy NestJS API still contains MongoDB-backed modules for admin reports,
 feedback, weather, garden tracking, and chat sessions. Those routes are not

@@ -20,26 +20,30 @@ async def predict_endpoint(file: UploadFile = File(...)):
         contents = await file.read()
         pil = Image.open(io.BytesIO(contents))
 
-        # Xử lý xoay ảnh nếu có EXIF
-        try:
-            from PIL import ImageOps
+        # Rotate photos from mobile cameras before sending them to vision.
+        from PIL import ImageOps
 
-            pil = ImageOps.exif_transpose(pil)
-        except Exception:
-            pass
-
+        pil = ImageOps.exif_transpose(pil)
         pil = pil.convert("RGB")
 
-        # Ưu tiên Ollama vision để không cần checkpoint ViT riêng.
-        if os.environ.get("AI_VISION_PROVIDER", "ollama").strip().lower() == "ollama":
+        vision_provider = os.environ.get("AI_VISION_PROVIDER", "gemini").strip().lower()
+        if vision_provider == "gemini":
+            from ai.gemini_client import classify_plant_image
+
+            pred = await asyncio.to_thread(classify_plant_image, pil)
+        elif vision_provider == "ollama":
             from ai.ollama_client import classify_plant_image
 
             pred = await asyncio.to_thread(classify_plant_image, pil)
-        else:
+        elif vision_provider == "vit_moe":
             from ai.model import predict_pil_image
 
             pred = await asyncio.to_thread(
                 predict_pil_image, pil, conf_threshold=0.0, top_k=3
+            )
+        else:
+            raise RuntimeError(
+                "AI_VISION_PROVIDER phải là 'gemini', 'ollama' hoặc 'vit_moe'."
             )
         top = pred.get("top", {})
         yolo_label = top.get("label")

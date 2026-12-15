@@ -1,4 +1,4 @@
-"""Small LLM adapter supporting local Ollama and optional Anthropic."""
+"""Small LLM adapters for Gemini API and optional legacy providers."""
 
 import os
 import traceback
@@ -8,13 +8,14 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DEFAULT_MODEL = "qwen2.5vl:3b"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_OLLAMA_MODEL = "qwen2.5vl:3b"
 
 
 class OllamaLLM:
     """Minimal LangChain-compatible wrapper around Ollama's local HTTP API."""
 
-    def __init__(self, model_name: str = DEFAULT_MODEL):
+    def __init__(self, model_name: str = DEFAULT_OLLAMA_MODEL):
         self.model_name = model_name
 
     def invoke(self, prompt: str, system_prompt: str = None, **kwargs):
@@ -75,21 +76,61 @@ class AnthropicLLM:
         return self.invoke(prompt, **kwargs).content
 
 
+class GeminiLLM:
+    """Minimal LangChain-compatible wrapper around the Gemini Developer API."""
+
+    def __init__(self, model_name: str = DEFAULT_MODEL):
+        self.model_name = model_name
+
+    def invoke(self, prompt: str, system_prompt: str = None, **kwargs):
+        from ai.gemini_client import gemini_generate
+
+        content = gemini_generate(
+            prompt,
+            system_prompt=system_prompt,
+            model=self.model_name,
+            json_mode=kwargs.get("format") == "json",
+            max_output_tokens=kwargs.get("max_tokens"),
+        )
+        return SimpleNamespace(content=content, raw={"model": self.model_name})
+
+    def generate(self, prompts: list, system_prompt: str = None, **kwargs):
+        results = []
+        for prompt in prompts:
+            result = self.invoke(prompt, system_prompt=system_prompt, **kwargs)
+            results.append([SimpleNamespace(text=result.content)])
+        return SimpleNamespace(generations=results, raw=results)
+
+    def __call__(self, prompt: str, **kwargs):
+        return self.invoke(prompt, **kwargs).content
+
+
 _LLM_CACHE = {}
 
 
 def get_llm(model_name: str = None):
-    """Return the configured provider; Ollama works without API credentials."""
-    provider = os.environ.get("LLM_PROVIDER", "ollama").strip().lower()
+    """Return the configured provider; Gemini requires an API key."""
+    provider = os.environ.get("LLM_PROVIDER", "gemini").strip().lower()
+    if provider == "gemini":
+        resolved_model = (
+            model_name
+            or os.environ.get("GEMINI_MODEL")
+            or DEFAULT_MODEL
+        )
+        cache_key = f"gemini:{resolved_model}"
+        if cache_key not in _LLM_CACHE:
+            _LLM_CACHE[cache_key] = GeminiLLM(resolved_model)
+        return _LLM_CACHE[cache_key]
+
     if provider == "ollama":
-        resolved_model = os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL)
+        resolved_model = os.environ.get("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
         cache_key = f"ollama:{resolved_model}"
         if cache_key not in _LLM_CACHE:
             _LLM_CACHE[cache_key] = OllamaLLM(resolved_model)
         return _LLM_CACHE[cache_key]
 
     if provider != "anthropic":
-        raise RuntimeError("LLM_PROVIDER phải là 'ollama' hoặc 'anthropic'.")
+        raise RuntimeError("LLM_PROVIDER phải là 'gemini', 'ollama' hoặc 'anthropic'.")
 
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     resolved_model = (

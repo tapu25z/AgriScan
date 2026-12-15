@@ -21,30 +21,24 @@ if [ ! -f .env ]; then
   echo "Đã tạo .env từ .env.example với cấu hình local."
 fi
 
-model="$(sed -n 's/^OLLAMA_MODEL=//p' .env | head -n 1)"
-model="${model:-qwen2.5vl:3b}"
-
-docker compose -f "$compose_file" up --build -d
-ollama_ready=false
-for _attempt in {1..60}; do
-  if docker compose -f "$compose_file" exec -T ollama ollama list >/dev/null 2>&1; then
-    ollama_ready=true
-    break
-  fi
-  sleep 2
-done
-
-if [ "$ollama_ready" != true ]; then
-  echo "Ollama container chưa sẵn sàng. Kiểm tra bằng: pnpm local:logs"
+if [ ! -f chatbot/.env ]; then
+  cp chatbot/.env.example chatbot/.env
+  echo "Đã tạo chatbot/.env. Thêm GEMINI_API_KEY trước khi chạy lại."
+  echo "Tạo API key tại: https://aistudio.google.com/api-keys"
   exit 1
 fi
 
-echo "Đang tải model Ollama: $model"
-docker compose -f "$compose_file" exec -T ollama ollama pull "$model"
+if ! grep -Eq '^GEMINI_API_KEY=.{10,}$' chatbot/.env; then
+  echo "Thiếu GEMINI_API_KEY trong chatbot/.env."
+  echo "Tạo API key tại https://aistudio.google.com/api-keys rồi thêm vào chatbot/.env."
+  exit 1
+fi
+
+docker compose -f "$compose_file" up --build -d
 
 echo
 echo "Agri-Scan AI đã khởi động:"
 echo "  Web:       http://localhost:3001"
 echo "  API:       http://localhost:4000/api"
 echo "  PostgreSQL: localhost:5433"
-echo "  Ollama:    http://localhost:11434"
+echo "  AI service: http://localhost:8000 (Gemini API)"

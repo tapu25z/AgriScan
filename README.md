@@ -310,7 +310,7 @@ The project adopts a **Monolithic** architecture to optimize development time an
   * *Reason:* Shares the React ecosystem with the mobile app, reusing logic/components. Builds the landing page and the admin data-management page.
 
 #### 4.1.3. Infrastructure & Deployment 
-* **Containerization:** **Docker & Docker Compose.** The local stack uses PostgreSQL, the Spring Boot API, FastAPI, Ollama, and the Next.js web app.
+* **Containerization:** **Docker & Docker Compose.** The local stack uses PostgreSQL, the Spring Boot API, FastAPI, Gemini API, and the Next.js web app.
 * **Cloud deployment (Hosting)** — used for the contest demo, since retired:
   * Backend & Database: Google Cloud Platform (GCP).
   * Web Frontend: Vercel or Firebase Hosting.
@@ -332,7 +332,7 @@ Business model & detailed roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ```bash
 # Install and start Docker Desktop, then run from the repository root.
-pnpm local:up                # builds and starts the full stack; downloads the Ollama model
+pnpm local:up                # builds and starts the full stack
 pnpm local:logs              # follow logs
 pnpm local:down              # stop containers; database/model volumes are kept
 
@@ -340,9 +340,9 @@ pnpm local:down              # stop containers; database/model volumes are kept
 # API: http://localhost:4000/api
 ```
 
-The default local AI provider is Ollama with the `qwen2.5vl:3b` vision model;
-no Anthropic API key or ViT-MoE checkpoint is needed. See [`DEPLOY.md`](DEPLOY.md)
-for the local Docker/Ollama setup.
+The AI service uses Gemini API for vision and chat. Before the first run, create
+`chatbot/.env` from `chatbot/.env.example` and set `GEMINI_API_KEY` from Google
+AI Studio. The key stays server-side. See [`DEPLOY.md`](DEPLOY.md).
 
 Architecture details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

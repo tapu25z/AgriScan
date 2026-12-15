@@ -212,6 +212,7 @@ export function Scanner() {
     const [selectedImageFile, setSelectedImageFile] = useState(null);
     const [isCameraOpen, setIsCameraOpen] = useState(false);
     const [isBotTyping, setIsBotTyping] = useState(false);
+    const sendInFlightRef = useRef(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [sidebarWidth, setSidebarWidth] = useState(260);
     const [currentScanLabel, setCurrentScanLabel] = useState(undefined);
@@ -301,9 +302,12 @@ export function Scanner() {
         setIsCameraOpen(false);
     }, []);
     const handleSend = useCallback(async (overrideText) => {
+        if (sendInFlightRef.current)
+            return;
         const textToSend = overrideText !== undefined ? overrideText : inputText;
         if (!textToSend.trim() && !selectedImage)
             return;
+        sendInFlightRef.current = true;
         const userMessage = {
             id: Date.now().toString(),
             text: textToSend.trim() || undefined,
@@ -417,6 +421,7 @@ export function Scanner() {
             ]);
         }
         finally {
+            sendInFlightRef.current = false;
             setIsBotTyping(false);
         }
     }, [
@@ -643,7 +648,7 @@ export function Scanner() {
                   <Camera size={22}/>
                 </button>
 
-                <button onClick={() => handleSend()} disabled={!inputText.trim() && !selectedImage} className={cn("p-2.5 rounded-full transition-all flex items-center justify-center", inputText.trim() || selectedImage
+                <button onClick={() => handleSend()} disabled={isBotTyping || (!inputText.trim() && !selectedImage)} className={cn("p-2.5 rounded-full transition-all flex items-center justify-center", inputText.trim() || selectedImage
             ? "bg-emerald-600 text-white shadow-md hover:bg-emerald-700 hover:scale-105"
             : "bg-gray-100 text-gray-400 cursor-not-allowed")}>
                   <Send size={18} className={inputText.trim() || selectedImage ? "ml-0.5" : ""}/>
