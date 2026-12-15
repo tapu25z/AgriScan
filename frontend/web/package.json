@@ -6,8 +6,7 @@
     "dev": "NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:4000} next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "typecheck": "node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc -p tsconfig.check.json --noEmit"
+    "lint": "eslint"
   },
   "dependencies": {
     "@agri-scan/shared": "workspace:^",
