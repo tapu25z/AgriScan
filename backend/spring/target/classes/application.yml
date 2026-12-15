@@ -33,8 +33,6 @@ app:
   ai-service-url: ${AI_SERVICE_URL:http://localhost:8000}
   public-base-url: ${PUBLIC_API_URL:http://localhost:4000}
   upload-dir: ${LOCAL_UPLOAD_DIR:./uploads}
-  auth:
-    log-otp: ${AUTH_LOG_OTP:false}
 
 logging:
   level:
